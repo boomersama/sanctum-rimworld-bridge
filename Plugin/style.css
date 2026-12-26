@@ -1,8 +1,8 @@
 .page {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
-	padding: 1.1rem 1.25rem 2rem;
+	gap: var(--s-3);
+	padding: var(--s-4) var(--s-4) var(--s-7);
 }
 .dim {
 	color: var(--dim);
@@ -12,7 +12,7 @@
 .status {
 	margin: 0;
 	color: var(--dim);
-	line-height: 1.45;
+	line-height: 20px;
 }
 
 /* ---------- the head ---------- */
@@ -22,12 +22,12 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.6rem 1rem;
+	gap: var(--s-2) var(--s-4);
 	min-height: 32px;
 }
 .head h2 {
 	margin: 0;
-	font-size: 1.05rem;
+	font-size: var(--fs-md);
 	font-weight: 600;
 }
 .head h2:focus {
@@ -42,15 +42,15 @@
 #people {
 	display: flex;
 	flex-direction: column;
-	gap: 1.2rem;
+	gap: var(--s-4);
 }
 #people:empty {
 	display: none;
 }
 #people h3 {
-	margin: 0 0 0.5rem;
+	margin: 0 0 var(--s-2);
 	color: var(--dim);
-	font-size: 0.86rem;
+	font-size: var(--fs-sm);
 	font-weight: 600;
 	overflow-wrap: anywhere;
 }
@@ -59,7 +59,7 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 	align-items: start;
-	gap: 0.6rem;
+	gap: var(--s-2);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -73,23 +73,23 @@
 .top {
 	display: flex;
 	align-items: center;
-	gap: 0.8rem;
-	padding: 0.65rem 0.75rem;
+	gap: var(--s-3);
+	padding: var(--s-2) var(--s-3);
 }
 .who {
 	flex: 1;
 	min-width: 0;
-	line-height: 1.4;
+	line-height: 20px;
 	overflow-wrap: anywhere;
 }
 .who b {
 	display: block;
-	font-size: 1rem;
+	font-size: var(--fs-md);
 	font-weight: 600;
 }
 .who span {
 	color: var(--dim);
-	font-size: 0.82rem;
+	font-size: var(--fs-sm);
 }
 .who time {
 	white-space: nowrap;
@@ -105,11 +105,11 @@
 .gone,
 .none {
 	border-top: 1px solid var(--border);
-	font-size: 0.86rem;
-	line-height: 1.45;
+	font-size: var(--fs-sm);
+	line-height: 20px;
 }
 .log summary {
-	padding: 0.45rem 0.75rem;
+	padding: var(--s-2) var(--s-3);
 	color: var(--dim);
 	cursor: pointer;
 }
@@ -120,9 +120,9 @@
 .log ul {
 	display: flex;
 	flex-direction: column;
-	gap: 0.35rem;
+	gap: var(--s-1);
 	margin: 0;
-	padding: 0.1rem 0.75rem 0.7rem;
+	padding: 2px var(--s-3) var(--s-2);
 	list-style: none;
 }
 .log li {
@@ -133,13 +133,13 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.4rem 0.8rem;
-	padding: 0.45rem 0.75rem;
+	gap: var(--s-1) var(--s-3);
+	padding: var(--s-2) var(--s-3);
 	color: var(--dim);
 }
 .none {
 	margin: 0;
-	padding: 0.45rem 0.75rem;
+	padding: var(--s-2) var(--s-3);
 	color: var(--dim);
 }
 
@@ -152,10 +152,10 @@
 	line-height: 1.5;
 }
 .help + .help {
-	margin-top: -0.4rem;
+	margin-top: calc(-1 * var(--s-1));
 }
 .help summary {
-	padding: 0.55rem 0.75rem;
+	padding: var(--s-2) var(--s-3);
 	font-weight: 500;
 	cursor: pointer;
 }
@@ -165,9 +165,9 @@
 .help :is(ol, ul) {
 	display: flex;
 	flex-direction: column;
-	gap: 0.4rem;
+	gap: var(--s-1);
 	margin: 0;
-	padding: 0.2rem 0.9rem 0.8rem 2rem;
+	padding: 2px var(--s-3) var(--s-3) var(--s-7);
 }
 .help li::marker {
 	color: var(--dim);
@@ -176,10 +176,10 @@
 	font-weight: 600;
 }
 .help .hint {
-	padding: 0 0.9rem 0.8rem;
+	padding: 0 var(--s-3) var(--s-3);
 }
 summary:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--accent-text);
 	outline-offset: -2px;
 }
 
@@ -189,7 +189,7 @@ summary:focus-visible {
 	bottom: 0;
 }
 .status:not(:empty) {
-	padding: 0.5rem 0.75rem;
+	padding: var(--s-2) var(--s-3);
 	border: 1px solid var(--border);
 	border-radius: 2px;
 	background: var(--surface-2);
@@ -204,7 +204,7 @@ summary:focus-visible {
 
 @media (max-width: 560px) {
 	.page {
-		padding: 0.9rem 0.8rem 2rem;
+		padding: var(--s-3) var(--s-3) var(--s-7);
 	}
 	.head input {
 		flex: 1 1 100%;
@@ -213,7 +213,7 @@ summary:focus-visible {
 @media (pointer: coarse) {
 	.log summary,
 	.help summary {
-		padding-block: 0.8rem;
+		padding-block: var(--s-3);
 	}
 	.log ul {
 		padding-top: 0;
@@ -221,4 +221,35 @@ summary:focus-visible {
 	.head input {
 		min-height: 44px;
 	}
+}
+
+/* ---------- in Sanctum's own page layout: its bar has the filter, the body stands in its place ---------- */
+.framed .page {
+	gap: var(--s-4);
+	padding: 0 0 48px;
+}
+.framed .head {
+	min-height: 0;
+}
+.framed .people > li,
+.framed .help {
+	border-radius: 4px;
+	background: var(--surface-1);
+}
+.framed .help {
+	max-width: none;
+}
+.framed .help summary:hover {
+	background: var(--hover);
+}
+.framed .help + .help {
+	margin-top: calc(-1 * var(--s-2));
+}
+:root[data-narrow] .framed .page {
+	padding-top: var(--s-3);
+}
+:root[data-narrow] .framed :is(.people > li, .help) {
+	margin-inline: calc(-1 * var(--gutter));
+	border-inline: 0;
+	border-radius: 0;
 }

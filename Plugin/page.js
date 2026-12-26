@@ -8,9 +8,12 @@
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
 // Names come from the game and its mods, so they only ever go in as text (h and fill do that).
 
-import { $, h, fill, count, errorText, statusLine } from '/ext-ui.js';
+import * as shared from '/ext-ui.js';
 
+const { $, h, fill, count, errorText, statusLine } = shared;
 const { storage } = window.sanctum;
+/** Sanctum has the filter in its own bar. One from before it could: the box on this page. */
+const inBar = !!shared.bar && !!window.sanctum.ui.page;
 const EVERY = 5000;
 const SURE = 6000;
 /** A double-click asks, but doesn't answer. */
@@ -195,12 +198,16 @@ function draw() {
 	const all = Object.entries(sent)
 		.filter(([, p]) => isObject(p))
 		.sort(([, a], [, b]) => b.at - a.at);
-	$('find').hidden = all.length < MANY && !$('find').value;
+	$('find').hidden = inBar || (all.length < MANY && !$('find').value);
 	const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean);
 	const people = all.filter(([, p]) => {
 		const text = [p.name, p.colony, ...texts(p.log?.latest)].join('\n').toLowerCase();
 		return words.every((w) => text.includes(w));
 	});
+	if (inBar)
+		shared.bar({
+			filter: all.length ? { what: 'people', of: all.length, found: people.length } : null
+		});
 	const colonies = new Map();
 	for (const one of people) {
 		const colony = String(one[1].colony || 'No colony');
@@ -263,6 +270,13 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '3
 }
 
 $('find').addEventListener('input', draw);
+document.body.classList.toggle('framed', inBar);
+if (inBar)
+	window.sanctum.on('page', ({ filter }) => {
+		if (filter === undefined) return;
+		$('find').value = filter;
+		draw();
+	});
 look();
 document.addEventListener('visibilitychange', look);
 setInterval(look, EVERY);
