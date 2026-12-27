@@ -11,6 +11,8 @@ Open a pawn's **Bio** tab and click the card button at the top right, next to Ba
 | Title given by you, what they are in another faction, prisoner or slave | `colony_title`, `kind`, `status` |
 | Faction, other factions, royal titles, quests | `faction`, `other_factions`, `royal_titles`, `quests` |
 | Ideoligion | `ideoligion`, `ideoligion_role`, `ideoligion_certainty` |
+| Health: scars, missing parts, implants, and conditions that don't heal by themselves, such as a bad back. Nothing that passes, such as a flu, a fresh wound, an addiction or a pregnancy | `health` |
+| The same for private parts, and what is about sex or being able to have children, such as a vasectomy. Only for people who are 18 or older, both biologically and chronologically | `lovin_intimate_health` |
 | Backstories, traits | `childhood`, `adulthood`, `traits` |
 | Skills, passions, work they can't do | `medicine_skill` and so on, `passions`, `incapable_of` |
 | Abilities, favorite color, unwavering loyalty | `abilities`, `favorite_color`, `unwaveringly_loyal` |
@@ -32,7 +34,7 @@ Every field follows the same rules:
 
 ### What the model sees
 
-By itself, a chat in Sanctum only gives the model the description, personality and scenario. So the card brings a context template of its own, which lists its fields for the model once. A field that you use in one of those three texts isn't listed again, and a field that you add is listed too. In chats, Records and Lovin' fields are left out until you put their macros in one of the texts.
+By itself, a chat in Sanctum only gives the model the description, personality and scenario. So the card brings a context template of its own, which lists its fields for the model once. A field that you use in one of those three texts isn't listed again, and a field that you add is listed too. In chats, Records, Lovin' and intimate health fields are left out until you put their macros in one of the texts.
 
 You find the template in the card's editor, under **System overrides**, with a preview of the result. Change it as you like, or clear it to send only what you write.
 
@@ -40,7 +42,7 @@ You find the template in the card's editor, under **System overrides**, with a p
 - When a character that isn't a pawn speaks, Sanctum uses that one's template, so the model only gets the texts you wrote for the pawns. The same goes for all chats when Sanctum is set to ignore the templates of cards. Put what matters in the description then, with macros such as `{{char::traits}}`.
 - In a field that the template lists, only `{{char}}` and `{{user}}` work. Other macros work in the three texts.
 - A field titled `mood` isn't listed, because Sanctum's Emotions plugin makes one in chats. Use `{{char::mood}}` for it.
-- Drafting in Sanctum has its own list of what to send, with every field on it. Untick the Records and Lovin' fields there if the draft shouldn't have them.
+- Drafting in Sanctum has its own list of what to send, with every field on it. Untick the Records, Lovin' and intimate health fields there if the draft shouldn't have them.
 
 ### The log
 
@@ -77,7 +79,7 @@ Send the same pawn again to update its card, portrait and log. Anything you chan
 
 Cards from earlier versions change to this format when you update them. The old description, personality and doubled fields go, unless you edited them or your own texts use them. If such a card has a context template of your own, its old description and personality stay, because only they tell the model about the pawn. Clear that template and update again to change to the new one.
 
-The Lovin' fields come off the card, edited or not, when someone is under 18 in the game or on the card, or when you wrote an age that isn't a number.
+The Lovin' and intimate health fields come off the card, edited or not, when someone is under 18 in the game or on the card, or when you wrote an age that isn't a number.
 
 ## Setup
 
