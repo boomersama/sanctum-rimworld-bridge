@@ -44,7 +44,7 @@ namespace SanctumBridge
 	/// </summary>
 	internal class SanctumClient
 	{
-		public const string Plugin = "sanctum-bridge";
+		public const string Plugin = "rimworld-bridge";
 
 		private const int MaxAnswer = 64 * 1024 * 1024;
 		private static readonly Regex Id = new Regex("^[A-Za-z0-9_-]{1,100}$", RegexOptions.CultureInvariant);
