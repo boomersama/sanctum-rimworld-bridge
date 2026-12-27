@@ -11,14 +11,11 @@
 
 import * as shared from '/ext-ui.js';
 
-const { $, h, fill, count, errorText, statusLine } = shared;
-const { storage } = window.sanctum;
+const { $, h, fill, count, deleteIt, errorText, holdMenu, icon, menu, statusLine } = shared;
+const { storage, ui } = window.sanctum;
 /** Sanctum has the filter in its own bar. One from before it could: the box on this page. */
-const inBar = !!shared.bar && !!window.sanctum.ui.page;
+const inBar = !!shared.bar && !!ui.page;
 const EVERY = 5000;
-const SURE = 6000;
-/** A double-click asks, but doesn't answer. */
-const DOUBLE = 500;
 /** From this many people on, there is a box to find them. */
 const MANY = 8;
 
@@ -63,11 +60,23 @@ const read = async () => {
 
 // These read again first: the game may have sent someone since the list was drawn.
 
-async function unlink(pawn) {
-	const { [pawn]: gone, ...rest } = await read();
-	if (!gone) return;
-	await storage.set('sent', rest);
-	for (const card of [...texts([gone.card, gone.was]), ...texts(gone.copies)]) await storage.set(`marks:${card}`, null);
+/** Asks and has Undo like a delete in Sanctum: nothing else brings the link back. */
+async function unlink(e, pawn, name) {
+	if (!deleteIt) return say('Update Sanctum first. This one has no Undo for plugins yet.', true);
+	await deleteIt(e, {
+		ask: `Unlink ${short(name)}?`,
+		text: 'Their cards and log stay in Sanctum. The next time you send them, they get new ones.',
+		yes: 'Unlink',
+		done: `${short(name)} unlinked`,
+		async run(undo) {
+			const { [pawn]: gone, ...rest } = await read();
+			if (!gone) return false;
+			await undo.storage.set('sent', rest);
+			for (const card of [...texts([gone.card, gone.was]), ...texts(gone.copies)])
+				await undo.storage.set(`marks:${card}`, null);
+		}
+	});
+	await look();
 }
 
 async function newLog(pawn) {
@@ -96,43 +105,26 @@ function when(at) {
 	return [' · ', time];
 }
 
-/** Asks once more on the button itself, and forgets the question after a moment. */
-function unlinkButton(pawn, name) {
-	let asked = 0;
-	let timer;
-	let busy = false;
-	const ask = (on) => {
-		clearTimeout(timer);
-		asked = on ? performance.now() : 0;
-		if (on) timer = setTimeout(ask, SURE, false);
-		button.textContent = on ? 'Really?' : 'Unlink';
-		button.setAttribute('aria-label', on ? `Really unlink ${name}?` : `Unlink ${name}`);
-		button.classList.toggle('danger', on);
-	};
-	const button = h('button', {
-		type: 'button',
-		class: 'btn unlink',
-		title: 'Their cards and log stay in Sanctum. The next time you send them, they get new ones.',
-		dataset: { pawn, does: 'unlink' },
-		// Holding a key down would answer the question too, and go on with the next person.
-		onkeydown: (e) => e.repeat && /^(Enter| )$/.test(e.key) && e.preventDefault(),
-		onclick: async () => {
-			if (!asked) return ask(true);
-			if (busy || performance.now() - asked < DOUBLE) return;
-			busy = true;
-			try {
-				await unlink(pawn);
-				await refresh();
-				say(`Unlinked ${name}. Their cards and log stay in Sanctum.`);
-			} catch (e) {
-				say(errorText(e), true);
-			}
-			busy = false;
-			ask(false);
-		}
-	});
-	ask(false);
-	return button;
+/** What can be done with someone: a right-click on their row, holding it, or ⋯. */
+const actions = (pawn, name) => [
+	{ heading: name },
+	{ label: 'Unlink', danger: true, run: (e) => unlink(e, pawn, name) }
+];
+
+function moreButton(pawn, name) {
+	return h(
+		'button',
+		{
+			type: 'button',
+			class: 'btn icon more',
+			title: 'More',
+			'aria-label': `More for ${name}`,
+			'aria-haspopup': 'menu',
+			dataset: { pawn, does: 'more' },
+			onclick: (e) => (menu ? menu(e, name, actions(pawn, name)) : unlink(e, pawn, name))
+		},
+		icon('M5 12h.01M12 12h.01M19 12h.01', { size: 16, stroke: 2.6 })
+	);
 }
 
 function newLogButton(pawn, name) {
@@ -146,7 +138,8 @@ function newLogButton(pawn, name) {
 				try {
 					await newLog(pawn);
 					await refresh();
-					say(`${name} gets a new log with the next update.`);
+					// The bar shows this on phones too only when something is wrong.
+					void ui.notify(`${short(name)} gets a new log with the next update.`);
 				} catch (e) {
 					say(errorText(e), true);
 				}
@@ -192,7 +185,7 @@ function person([pawn, about]) {
 	const name = String(about.name ?? '');
 	const persona = about.kind === 'personas';
 	const both = texts(about.copies).length > 0;
-	return h(
+	const li = h(
 		'li',
 		null,
 		h(
@@ -209,10 +202,12 @@ function person([pawn, about]) {
 					when(about.at)
 				)
 			),
-			unlinkButton(pawn, name)
+			moreButton(pawn, name)
 		),
 		logOf(pawn, name, about)
 	);
+	holdMenu?.(li, name, () => actions(pawn, name));
+	return li;
 }
 
 const colonyOf = ([, p]) => String(p.colony || 'No colony');
@@ -295,7 +290,7 @@ function draw(clear = false) {
 
 	const active = document.activeElement;
 	const { pawn, does } = active?.dataset ?? {};
-	const at = [...document.querySelectorAll('.unlink')].findIndex((b) => b.dataset.pawn === pawn);
+	const at = [...document.querySelectorAll('.more')].findIndex((b) => b.dataset.pawn === pawn);
 	fill(
 		$('people'),
 		groups.map(([colony, group]) =>
@@ -316,7 +311,7 @@ function draw(clear = false) {
 	if (!pawn) return;
 	// The list is new, so the keyboard goes on from the same person, or the one who took their place.
 	const same = [...document.querySelectorAll('[data-pawn]')].filter((b) => b.dataset.pawn === pawn);
-	const left = [...document.querySelectorAll('.unlink')];
+	const left = [...document.querySelectorAll('.more')];
 	(same.find((b) => b.dataset.does === does) ?? same[0] ?? left[at] ?? left.at(-1) ?? $('sent')).focus(
 		{ preventScroll: true }
 	);
@@ -343,8 +338,7 @@ async function refresh() {
 }
 
 async function look() {
-	// The list can change places, and "Really?" has to stay with whoever it is about.
-	if (document.visibilityState !== 'visible' || document.querySelector('.unlink.danger')) return;
+	if (document.visibilityState !== 'visible') return;
 	try {
 		await refresh();
 		document.querySelectorAll('time').forEach(tell);
@@ -384,4 +378,6 @@ await storage.get('page:sort').then(
 );
 look();
 document.addEventListener('visibilitychange', look);
+// After an Undo, or a change in another window.
+window.sanctum.on('storage', look);
 setInterval(look, EVERY);

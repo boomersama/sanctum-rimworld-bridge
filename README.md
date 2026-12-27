@@ -87,7 +87,7 @@ The Lovin' fields come off the card, edited or not, when someone is under 18 in 
 
 Sanctum and RimWorld have to run on the same computer.
 
-The plugin has its own page in Sanctum's menu, **RimWorld**. It lists who you sent, with the latest from their log. Filter them by name, colony or log, sort them by when they were last sent, by name or by the length of their log, and pick a colony, or only characters or personas. **Unlink** someone there to get a new card and a new log the next time you send them.
+The plugin has its own page in Sanctum's menu, **RimWorld**. It lists who you sent, with the latest from their log. Filter them by name, colony or log, sort them by when they were last sent, by name or by the length of their log, and pick a colony, or only characters or personas. Choose **Unlink** in someone's ⋯, with a right-click or by holding their row, to get a new card and a new log the next time you send them. Sanctum asks first, and you can undo it for 8 seconds (this needs Sanctum from 27 December 2026 or newer).
 
 Coming from version 0.7 of the mod? The plugin has a new id, `rimworld`, so Sanctum can't update the old one, **RimWorld Bridge**. Update the mod, install the plugin again as in step 1, and leave the old one on for now. Then press **Test connection** in the mod settings, or send someone: that takes the links to your cards along. After that, remove the old plugin under **Plugins**. From older versions of the mod, your cards and lorebooks stay but the links don't: the next time you send someone, they get a new card.
 
