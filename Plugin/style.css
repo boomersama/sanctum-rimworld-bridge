@@ -102,9 +102,14 @@
 .who time {
 	white-space: nowrap;
 }
-/* Room for the longer question, so the row doesn't jump. */
-.unlink {
-	min-width: 6.2rem;
+.more:not(:hover, :focus-visible) {
+	border-color: transparent;
+	background: none;
+	color: var(--dim);
+}
+.more {
+	flex: none;
+	margin-right: calc(-1 * var(--s-2));
 }
 
 /* ---------- a log ---------- */
