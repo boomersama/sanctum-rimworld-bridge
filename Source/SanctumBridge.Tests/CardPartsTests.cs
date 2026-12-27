@@ -490,6 +490,23 @@ namespace SanctumBridge.Tests
 			Assert.Equal("Mine", (string)Custom(card, "stats_work")["value"]);
 		}
 
+		[Theory]
+		[InlineData("health", "Health")]
+		[InlineData("lovin_intimate_health", "Intimate health")]
+		public void TakesOffWhatWasHealed(string key, string title)
+		{
+			CardParts scarred = Vera();
+			scarred.AddCustom(key, title, "Left eye: Missing\nLeft leg: Cut scar (knife, itchy)");
+			JsonObject card = Stored(scarred.ToCard());
+			CardHistory history = Sent(scarred.History());
+			CardParts better = Vera();
+			better.AddCustom(key, title, "Left eye: Bionic eye");
+			Assert.Empty(better.Update(card, history).Kept);
+			Assert.Equal("Left eye: Bionic eye", (string)Custom(card, key)["value"]);
+			Assert.Empty(Vera().Update(card, Sent(history)).Kept);
+			Assert.Null(Custom(card, key));
+		}
+
 		private static CardParts Grown(int lovers)
 		{
 			CardParts parts = Vera();

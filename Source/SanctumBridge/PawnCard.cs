@@ -54,6 +54,7 @@ namespace SanctumBridge
 			Part("basics", Basics);
 			Part("belonging", Belonging);
 			Part("looks", Looks);
+			Part("health", Health);
 			Part("backstory", Backstory);
 			Part("traits", Traits);
 			Part("skills", Skills);
@@ -279,6 +280,17 @@ namespace SanctumBridge
 		{
 			Field("appearance", PawnLooks.Describe(pawn));
 		}
+
+		private void Health()
+		{
+			Text("health", HealthText(false));
+			// Out of chats, and off the card of a minor, like the Lovin' fields.
+			if (LovinTab.IsAdult(pawn))
+				Text(CardParts.AdultsOnly + "intimate_health", HealthText(true));
+		}
+
+		private string HealthText(bool intimate) =>
+			Lines(PawnHealth.Read(pawn, intimate).Select(p => Entry(p.Part, Names(p.What))));
 
 		private void Backstory()
 		{
