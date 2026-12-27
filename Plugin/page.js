@@ -5,6 +5,7 @@
 //                       was     id of the card that was deleted while its copies went on
 //                       book    id of the lorebook
 //                       log     { count, latest: [title] }, or null: the book was deleted in Sanctum
+//   page:sort         { by, desc }: how this page orders them
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
 // Names come from the game and its mods, so they only ever go in as text (h and fill do that).
 
@@ -21,6 +22,21 @@ const DOUBLE = 500;
 /** From this many people on, there is a box to find them. */
 const MANY = 8;
 
+/** Each with the way round it starts: the newest and the most first, names from A to Z. */
+const SORTS = [
+	{ id: 'sent', label: 'Last sent', desc: true, of: ([, p]) => (Number.isFinite(p.at) ? p.at : 0) },
+	{ id: 'name', label: 'Name', desc: false },
+	{ id: 'log', label: 'Log entries', desc: true, of: ([, p]) => (p.log?.count > 0 ? p.log.count : 0) }
+];
+const KINDS = [
+	{ id: 'all', label: 'All cards' },
+	{ id: 'characters', label: 'Characters' },
+	{ id: 'personas', label: 'Personas' }
+];
+/** Sanctum's limits for what stands in its bar. */
+const LABEL = 40;
+const OPTIONS = 200;
+
 const say = statusLine($('status'), 4000);
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
@@ -30,6 +46,11 @@ let sent = {};
 const open = new Set();
 /** Whether the last look at the list failed. */
 let lost = false;
+let sort = { by: 'sent', desc: true };
+/** What is picked beside the filter. */
+const picked = { colony: 'all', kind: 'all' };
+/** The bar wants ids, and a colony only has a name. */
+const colonyIds = new Map();
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const texts = (v) => (Array.isArray(v) ? v.filter((t) => typeof t === 'string') : []);
@@ -194,40 +215,104 @@ function person([pawn, about]) {
 	);
 }
 
-function draw() {
-	const all = Object.entries(sent)
-		.filter(([, p]) => isObject(p))
-		.sort(([, a], [, b]) => b.at - a.at);
+const colonyOf = ([, p]) => String(p.colony || 'No colony');
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+const nameOf = ([, p]) => String(p.name ?? '');
+const isKind = ([, p], kind) => texts(p.copies).length > 0 || (p.kind ?? 'characters') === kind;
+
+function idOf(colony) {
+	if (!colonyIds.has(colony)) colonyIds.set(colony, `c${colonyIds.size + 1}`);
+	return colonyIds.get(colony);
+}
+
+/** In order. Those who are the same in that go by who was sent last, and then by name. */
+function ordered(people) {
+	const way = sort.desc ? -1 : 1;
+	const { of } = SORTS.find((s) => s.id === sort.by);
+	return people.sort(
+		(a, b) =>
+			way * (of ? of(a) - of(b) : byName(nameOf(a), nameOf(b))) ||
+			SORTS[0].of(b) - SORTS[0].of(a) ||
+			byName(nameOf(a), nameOf(b))
+	);
+}
+
+/** Sanctum's bar: the filter always, and the rest when there is something to choose. */
+function tellBar(all, found, clear) {
+	const colonies = [...new Set(all.map(colonyOf))].sort(byName);
+	const choices = [];
+	if (colonies.length > 1)
+		choices.push({
+			id: 'colony',
+			label: 'Colony',
+			options: [
+				{ id: 'all', label: 'All colonies' },
+				...colonies.slice(0, OPTIONS - 1).map((c) => ({ id: idOf(c), label: short(c) }))
+			],
+			value: picked.colony
+		});
+	const [characters, personas] = ['characters', 'personas'].map((k) => all.filter((p) => isKind(p, k)).length);
+	if (characters && personas && (characters < all.length || personas < all.length))
+		choices.push({ id: 'kind', label: 'Kind of card', options: KINDS, value: picked.kind });
+	shared.bar({
+		filter: { what: 'people', ...(all.length && { of: all.length, found }), ...(clear && { words: '' }) },
+		sort: all.length > 1 ? { options: SORTS.map(({ id, label }) => ({ id, label })), ...sort } : null,
+		choices
+	});
+}
+const short = (text) => (text.length > LABEL ? `${text.slice(0, LABEL - 1).trimEnd()}…` : text);
+
+function clearFilter() {
+	$('find').value = '';
+	picked.colony = picked.kind = 'all';
+	draw(true);
+	$('sent').focus({ preventScroll: true });
+}
+
+function draw(clear = false) {
+	const all = Object.entries(sent).filter(([, p]) => isObject(p));
+	// Who is gone can't be picked any more, or the list would stay empty.
+	if (!all.some((p) => idOf(colonyOf(p)) === picked.colony)) picked.colony = 'all';
+	if (!all.some((p) => isKind(p, picked.kind))) picked.kind = 'all';
 	$('find').hidden = inBar || (all.length < MANY && !$('find').value);
 	const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean);
-	const people = all.filter(([, p]) => {
+	const people = ordered(all).filter((one) => {
+		const [, p] = one;
+		if (picked.colony !== 'all' && idOf(colonyOf(one)) !== picked.colony) return false;
+		if (picked.kind !== 'all' && !isKind(one, picked.kind)) return false;
 		const text = [p.name, p.colony, ...texts(p.log?.latest)].join('\n').toLowerCase();
 		return words.every((w) => text.includes(w));
 	});
-	if (inBar)
-		shared.bar({
-			filter: all.length ? { what: 'people', of: all.length, found: people.length } : null
-		});
+	if (inBar) tellBar(all, people.length, clear);
 	const colonies = new Map();
 	for (const one of people) {
-		const colony = String(one[1].colony || 'No colony');
+		const colony = colonyOf(one);
 		colonies.set(colony, [...(colonies.get(colony) ?? []), one]);
 	}
+	const groups = [...colonies];
+	// By name, the colonies go from A to Z as well. Else whoever comes first brings theirs along.
+	if (sort.by === 'name') groups.sort(([a], [b]) => (sort.desc ? -1 : 1) * byName(a, b));
 
 	const active = document.activeElement;
 	const { pawn, does } = active?.dataset ?? {};
 	const at = [...document.querySelectorAll('.unlink')].findIndex((b) => b.dataset.pawn === pawn);
 	fill(
 		$('people'),
-		[...colonies].map(([colony, group]) =>
+		groups.map(([colony, group]) =>
 			h('section', null, h('h3', null, colony), h('ul', { class: 'people' }, group.map(person)))
 		)
 	);
 	$('count').textContent = all.length || '';
 	$('empty').hidden = people.length > 0;
-	$('empty').textContent = all.length
-		? 'Nobody like that.'
-		: 'Nobody yet. They show up here once you send them.';
+	fill(
+		$('empty'),
+		all.length
+			? [
+					h('span', null, nobody()),
+					h('button', { type: 'button', class: 'btn', onclick: clearFilter }, 'Clear filter')
+				]
+			: 'Nobody yet. They show up here once you send them.'
+	);
 	if (!pawn) return;
 	// The list is new, so the keyboard goes on from the same person, or the one who took their place.
 	const same = [...document.querySelectorAll('[data-pawn]')].filter((b) => b.dataset.pawn === pawn);
@@ -235,6 +320,15 @@ function draw() {
 	(same.find((b) => b.dataset.does === does) ?? same[0] ?? left[at] ?? left.at(-1) ?? $('sent')).focus(
 		{ preventScroll: true }
 	);
+}
+
+/** "No personas in New Hope match “raid”." */
+function nobody() {
+	const words = $('find').value.trim();
+	const who = picked.kind === 'all' ? 'Nobody' : `No ${picked.kind}`;
+	const colony = [...colonyIds].find(([, id]) => id === picked.colony)?.[0];
+	const matches = picked.kind === 'all' ? 'matches' : 'match';
+	return `${who}${colony ? ` in ${colony}` : ''}${words ? ` ${matches} “${words}”` : ''}.`;
 }
 
 async function refresh() {
@@ -269,14 +363,25 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '3
 	$('port').hidden = false;
 }
 
-$('find').addEventListener('input', draw);
+$('find').addEventListener('input', () => draw());
 document.body.classList.toggle('framed', inBar);
 if (inBar)
-	window.sanctum.on('page', ({ filter }) => {
-		if (filter === undefined) return;
-		$('find').value = filter;
+	window.sanctum.on('page', (e) => {
+		const next = SORTS.find((s) => s.id === e.sort);
+		if (e.filter !== undefined) $('find').value = e.filter;
+		else if (next) {
+			sort = { by: next.id, desc: e.desc ?? next.desc };
+			storage.set('page:sort', sort).catch((error) => say(errorText(error), true));
+		} else if (Object.hasOwn(picked, e.choice ?? '')) picked[e.choice] = e.value;
+		else return;
 		draw();
 	});
+await storage.get('page:sort').then(
+	(was) => {
+		if (SORTS.some((s) => s.id === was?.by)) sort = { by: was.by, desc: was.desc === true };
+	},
+	() => {}
+);
 look();
 document.addEventListener('visibilitychange', look);
 setInterval(look, EVERY);
