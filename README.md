@@ -81,7 +81,7 @@ The Lovin' fields come off the card, edited or not, when someone is under 18 in 
 
 ## Setup
 
-1. In Sanctum, open **Plugins**, paste `https://github.com/boomersama/sanctum-rimworld-bridge`, choose **Install from git** and turn on **RimWorld Bridge**.
+1. In Sanctum, open **Plugins**, paste `https://github.com/boomersama/sanctum-rimworld-bridge`, choose **Install from git** and turn on **RimWorld**.
 2. Get the mod: choose **Code > Download ZIP** on this page and put the `sanctum-rimworld-bridge-main` folder from it in RimWorld's `Mods` folder, or clone this repository there. `About` has to be directly inside that folder. To update the mod, replace the folder, or use `git pull`. The plugin has its own **Update** button in Sanctum.
 3. In RimWorld, turn on **[BL] Sanctum Bridge** and [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077). If Sanctum doesn't use its usual port (3033), change it in **Options > Mod settings > [BL] Sanctum Bridge**. **Test connection** there tells you if everything is in place.
 
@@ -89,7 +89,7 @@ Sanctum and RimWorld have to run on the same computer.
 
 The plugin has its own page in Sanctum's menu, **RimWorld**. It lists who you sent, with the latest from their log. Filter them by name, colony or log, sort them by when they were last sent, by name or by the length of their log, and pick a colony, or only characters or personas. **Unlink** someone there to get a new card and a new log the next time you send them.
 
-Coming from version 0.6 or older? The plugin has a new id, `rimworld-bridge`, so Sanctum can't update the old one. Remove it under **Plugins**, install the plugin again as in step 1, and update the mod along with it. Your cards and lorebooks stay, but the links don't: the next time you send someone, they get a new card.
+Coming from version 0.7 of the mod? The plugin has a new id, `rimworld`, so Sanctum can't update the old one, **RimWorld Bridge**. Update the mod, install the plugin again as in step 1, and leave the old one on for now. Then press **Test connection** in the mod settings, or send someone: that takes the links to your cards along. After that, remove the old plugin under **Plugins**. From older versions of the mod, your cards and lorebooks stay but the links don't: the next time you send someone, they get a new card.
 
 If **Characters** is already open in Sanctum, reload it to see new and updated cards. Also reload a card that's open in the editor before you save it. Otherwise the editor puts the old values back, until the next update from the game.
 
