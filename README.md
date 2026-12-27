@@ -89,7 +89,7 @@ Sanctum and RimWorld have to run on the same computer.
 
 The plugin has its own page in Sanctum's menu, **RimWorld**. It lists who you sent, with the latest from their log. **Unlink** someone there to get a new card and a new log the next time you send them.
 
-Coming from version 0.4 or older? Update the plugin first. It asks for a permission it didn't have before, a place in the menu, and stays off until you allow that.
+Coming from version 0.6 or older? The plugin has a new id, `rimworld-bridge`, so Sanctum can't update the old one. Remove it under **Plugins**, install the plugin again as in step 1, and update the mod along with it. Your cards and lorebooks stay, but the links don't: the next time you send someone, they get a new card.
 
 If **Characters** is already open in Sanctum, reload it to see new and updated cards. Also reload a card that's open in the editor before you save it. Otherwise the editor puts the old values back, until the next update from the game.
 

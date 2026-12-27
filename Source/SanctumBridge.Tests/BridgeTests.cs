@@ -78,8 +78,8 @@ namespace SanctumBridge.Tests
 				return Say(500, "{\"message\":\"No\"}");
 			if (url == "/api/extensions")
 				return Say(200, new JsonObject { ["extensions"] = Installed
-					? new JsonArray(new JsonObject { ["id"] = "sanctum-bridge", ["enabled"] = On }) : new JsonArray() }.ToJsonString());
-			if (url == "/api/extensions/sanctum-bridge/rpc")
+					? new JsonArray(new JsonObject { ["id"] = "rimworld-bridge", ["enabled"] = On }) : new JsonArray() }.ToJsonString());
+			if (url == "/api/extensions/rimworld-bridge/rpc")
 			{
 				if (!Installed || !On)
 					return Say(403, "{\"message\":\"That plugin is off\"}");
@@ -387,7 +387,7 @@ namespace SanctumBridge.Tests
 			(sanctum.Installed, sanctum.On) = (installed, on);
 			SanctumException e = await Assert.ThrowsAsync<SanctumException>(() => Send(Vera()));
 			Assert.Equal(problem, e.Problem);
-			Assert.Equal(new[] { "POST /api/extensions/sanctum-bridge/rpc", "GET /api/extensions" }, sanctum.Asked);
+			Assert.Equal(new[] { "POST /api/extensions/rimworld-bridge/rpc", "GET /api/extensions" }, sanctum.Asked);
 		}
 
 		[Theory]
