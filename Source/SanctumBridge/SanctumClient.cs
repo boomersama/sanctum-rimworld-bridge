@@ -44,7 +44,9 @@ namespace SanctumBridge
 	/// </summary>
 	internal class SanctumClient
 	{
-		public const string Plugin = "rimworld-bridge";
+		public const string Plugin = "rimworld";
+		/// <summary>The id the plugin had until 0.7. Sanctum keeps what it stored apart.</summary>
+		private const string OldPlugin = "rimworld-bridge";
 
 		private const int MaxAnswer = 64 * 1024 * 1024;
 		private static readonly Regex Id = new Regex("^[A-Za-z0-9_-]{1,100}$", RegexOptions.CultureInvariant);
@@ -79,16 +81,35 @@ namespace SanctumBridge
 		public Task Store(string key, JsonNode value) =>
 			Storage("storage.set", new JsonObject { ["key"] = key, ["value"] = value });
 
+		/// <summary>What the plugin had under a key while it had its old id. Null when that one
+		/// isn't there any more, or is off.</summary>
+		public Task<JsonNode> StoredBefore(string key) => Before("storage.get", new JsonObject { ["key"] = key });
+
+		/// <summary>All keys the plugin had while it had its old id.</summary>
+		public async Task<List<string>> KeysBefore() =>
+			(await Before("storage.keys", new JsonObject()) as JsonArray ?? new JsonArray())
+				.Select(CardParts.TextOf).Where(k => k != null).ToList();
+
+		private async Task<JsonNode> Before(string method, JsonObject about)
+		{
+			Answer answer = await Call(OldPlugin, method, about);
+			return answer.Status == HttpStatusCode.Forbidden ? null : Value(answer);
+		}
+
 		private async Task<JsonNode> Storage(string method, JsonObject about)
 		{
-			JsonObject call = new JsonObject { ["method"] = method, ["params"] = about };
-			Answer answer = await Ask(HttpMethod.Post, "extensions/" + Plugin + "/rpc", Json(call));
-			if (answer.Status == HttpStatusCode.Forbidden)
-				throw await WhyNot(answer);
+			Answer answer = await Call(Plugin, method, about);
+			return answer.Status == HttpStatusCode.Forbidden ? throw await WhyNot(answer) : Value(answer);
+		}
+
+		private Task<Answer> Call(string plugin, string method, JsonObject about) =>
+			Ask(HttpMethod.Post, "extensions/" + plugin + "/rpc",
+				Json(new JsonObject { ["method"] = method, ["params"] = about }));
+
+		private static JsonNode Value(Answer answer)
+		{
 			JsonObject said = answer.Object();
-			if (!said.ContainsKey("value"))
-				throw new SanctumException(Problem.NotSanctum);
-			return said["value"];
+			return said.ContainsKey("value") ? said["value"] : throw new SanctumException(Problem.NotSanctum);
 		}
 
 		/// <summary>Sanctum says "off" about a plugin it doesn't have too. Those need different help.</summary>

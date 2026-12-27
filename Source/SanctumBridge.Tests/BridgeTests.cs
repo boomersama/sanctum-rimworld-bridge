@@ -17,6 +17,8 @@ namespace SanctumBridge.Tests
 		private readonly HttpListener http = new HttpListener();
 		public readonly int Port;
 		public readonly JsonObject Storage = new JsonObject();
+		/// <summary>What the plugin with the old id has, while Sanctum still has that one.</summary>
+		public JsonObject Old;
 		public readonly Dictionary<string, JsonObject> Cards = new Dictionary<string, JsonObject>();
 		/// <summary>The cards that are personas. All ids are different, as in Sanctum.</summary>
 		public readonly HashSet<string> Personas = new HashSet<string>();
@@ -78,8 +80,8 @@ namespace SanctumBridge.Tests
 				return Say(500, "{\"message\":\"No\"}");
 			if (url == "/api/extensions")
 				return Say(200, new JsonObject { ["extensions"] = Installed
-					? new JsonArray(new JsonObject { ["id"] = "rimworld-bridge", ["enabled"] = On }) : new JsonArray() }.ToJsonString());
-			if (url == "/api/extensions/rimworld-bridge/rpc")
+					? new JsonArray(new JsonObject { ["id"] = "rimworld", ["enabled"] = On }) : new JsonArray() }.ToJsonString());
+			if (url == "/api/extensions/rimworld/rpc")
 			{
 				if (!Installed || !On)
 					return Say(403, "{\"message\":\"That plugin is off\"}");
@@ -91,6 +93,15 @@ namespace SanctumBridge.Tests
 					return Say(200, "{\"value\":true}");
 				}
 				return Say(200, new JsonObject { ["value"] = Storage[key]?.DeepClone() }.ToJsonString());
+			}
+			if (url == "/api/extensions/rimworld-bridge/rpc")
+			{
+				if (Old == null)
+					return Say(403, "{\"message\":\"That plugin is off\"}");
+				JsonObject call = Sent();
+				return Say(200, new JsonObject { ["value"] = (string)call["method"] == "storage.keys"
+					? new JsonArray(Old.Select(o => (JsonNode)o.Key).ToArray())
+					: Old[(string)call["params"]["key"]]?.DeepClone() }.ToJsonString());
 			}
 			if (url == "/api/characters")
 			{
@@ -159,6 +170,68 @@ namespace SanctumBridge.Tests
 			Bridge.Send(sanctum.Port, parts, log, Pawn, "New Hope", existing);
 
 		private string Age(string id) => (string)sanctum.Cards[id]["data"]["extensions"]["sanctum"]["fields"]["age"];
+
+		/// <summary>As if everything was sent while the plugin had its old id.</summary>
+		private void Rename()
+		{
+			sanctum.Old = sanctum.Storage.DeepClone().AsObject();
+			sanctum.Old["page:sort"] = "name";
+			sanctum.Storage.Clear();
+			sanctum.Asked.Clear();
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public async Task TakesTheLinksOfTheOldPluginAlong(bool test)
+		{
+			await Send(Vera());
+			sanctum.Cards["card-0"]["data"]["extensions"]["sanctum"]["fields"]["age"] = "mine";
+			Rename();
+			JsonObject before = sanctum.Old.DeepClone().AsObject();
+			if (test)
+			{
+				await Bridge.Test(sanctum.Port);
+				before.Remove("page:sort");
+				Assert.True(JsonNode.DeepEquals(before, sanctum.Storage));
+				sanctum.Old = null;
+			}
+			Assert.Equal(Outcome.Exists, (await Send(Vera("35"))).Outcome);
+			Assert.NotEmpty((await Send(Vera("35"), Existing.Update)).Kept);
+			Assert.Equal("mine", Age("card-0"));
+			Assert.Single(sanctum.Cards);
+		}
+
+		[Fact]
+		public async Task AMoveThatWasCutShortStartsOver()
+		{
+			await Send(Vera());
+			Rename();
+			JsonObject before = sanctum.Old.DeepClone().AsObject();
+			before.Remove("page:sort");
+			int steps = 0;
+			for (; ; steps++)
+			{
+				sanctum.Storage.Clear();
+				sanctum.FailAt = steps;
+				if (await Record.ExceptionAsync(() => Bridge.Test(sanctum.Port)) == null)
+					break;
+				sanctum.FailAt = -1;
+				await Bridge.Test(sanctum.Port);
+				Assert.True(JsonNode.DeepEquals(before, sanctum.Storage));
+			}
+			Assert.True(steps >= 7);
+		}
+
+		[Fact]
+		public async Task AsksTheOldPluginOnlyUntilThereAreLinks()
+		{
+			await Send(Vera());
+			Rename();
+			sanctum.Storage["sent"] = new JsonObject();
+			Assert.Equal(Outcome.Created, (await Send(Vera())).Outcome);
+			Assert.DoesNotContain("POST /api/extensions/rimworld-bridge/rpc", sanctum.Asked);
+		}
 
 		[Fact]
 		public async Task MakesACardAndRemembersIt()
@@ -387,7 +460,7 @@ namespace SanctumBridge.Tests
 			(sanctum.Installed, sanctum.On) = (installed, on);
 			SanctumException e = await Assert.ThrowsAsync<SanctumException>(() => Send(Vera()));
 			Assert.Equal(problem, e.Problem);
-			Assert.Equal(new[] { "POST /api/extensions/rimworld-bridge/rpc", "GET /api/extensions" }, sanctum.Asked);
+			Assert.Equal(new[] { "POST /api/extensions/rimworld/rpc", "GET /api/extensions" }, sanctum.Asked);
 		}
 
 		[Theory]

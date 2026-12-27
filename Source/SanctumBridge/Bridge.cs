@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SanctumBridge
@@ -88,7 +89,34 @@ namespace SanctumBridge
 		}
 
 		/// <summary>Throws a <see cref="SanctumException"/> when Sanctum or the plugin isn't there.</summary>
-		public static Task Test(int port) => new SanctumClient(port).Stored(Links);
+		public static Task Test(int port) => Known(new SanctumClient(port));
+
+		private static readonly SemaphoreSlim Moving = new SemaphoreSlim(1);
+
+		/// <summary>What the plugin remembers about everyone. The first time, that comes from the
+		/// plugin with the old id, if Sanctum still has it on.</summary>
+		private static async Task<JsonObject> Known(SanctumClient sanctum)
+		{
+			if (await sanctum.Stored(Links) is JsonObject known)
+				return known;
+			await Moving.WaitAsync();
+			try
+			{
+				if (await sanctum.Stored(Links) is JsonObject moved)
+					return moved;
+				if (!(await sanctum.StoredBefore(Links) is JsonObject old))
+					return new JsonObject();
+				foreach (string key in (await sanctum.KeysBefore()).Where(k => k.StartsWith(Marks, StringComparison.Ordinal)))
+					await sanctum.Store(key, (await sanctum.StoredBefore(key))?.DeepClone());
+				// Last, so that a move that was cut short starts over.
+				await sanctum.Store(Links, old.DeepClone());
+				return old;
+			}
+			finally
+			{
+				Moving.Release();
+			}
+		}
 
 		/// <param name="log">What happened to the pawn, or null when the log stays in the game.</param>
 		/// <param name="source">The pawn's own id: see <see cref="PawnCard.Source"/>.</param>
@@ -99,7 +127,7 @@ namespace SanctumBridge
 		private async Task<Sent> Send(Existing existing)
 		{
 			// This comes first: it only answers when Sanctum is there and the plugin is on.
-			links = await sanctum.Stored(Links) as JsonObject ?? new JsonObject();
+			links = await Known(sanctum);
 			stored = links[source] as JsonObject;
 			link = stored?.DeepClone() as JsonObject ?? new JsonObject();
 			List<Target> cards = existing == Existing.New ? new List<Target>() : await Find(existing == Existing.Ask);
