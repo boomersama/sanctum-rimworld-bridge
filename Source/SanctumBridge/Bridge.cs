@@ -37,7 +37,7 @@ namespace SanctumBridge
 		public int Events;
 		/// <summary>Parts of the cards that kept what was written in Sanctum.</summary>
 		public List<string> Kept = new List<string>();
-		/// <summary>What the pawn's prompt is called in Sanctum, when that is new: "pawn_vera".</summary>
+		/// <summary>What the pawn's prompt is called in Sanctum, when that is new: "vera_279342".</summary>
 		public string Macro;
 	}
 
@@ -166,27 +166,25 @@ namespace SanctumBridge
 		// ---------- the prompt for pictures ----------
 
 		/// <summary>
-		/// The pawn's prompt, under a name that stays the same. Without the tags for adults when the
-		/// game or a card says that someone is under 18, and then those go from what was sent before too.
+		/// The pawn's prompt, named after the card. Without the tags for adults when the game or a
+		/// card says that someone is under 18, and then those go from what was sent before too.
 		/// </summary>
 		private async Task ShareTags(Sent sent)
 		{
-			string macro = PictureTags.IsMacro(Text("macro")) ? Text("macro") : null;
-			JsonObject macros = await TagsWithout(null);
-			List<string> taken = links.Select(l => CardParts.TextOf((l.Value as JsonObject)?["macro"])).Append(macro).ToList();
-			// Of someone who was unlinked, or whose prompt can't be read any more.
-			foreach (string name in macros.Select(m => m.Key).Where(n => n == macro || !taken.Contains(n)).ToList())
+			string before = Text("macro"), macro = PictureTags.MacroFor(Id("card"));
+			JsonObject macros = await TagsWithout(before);
+			List<string> known = links.Select(l => CardParts.TextOf((l.Value as JsonObject)?["macro"])).ToList();
+			// Of someone who was unlinked.
+			foreach (string name in macros.Select(m => m.Key).Where(n => !known.Contains(n)).ToList())
 				macros.Remove(name);
 			foreach (string person in minors)
-				if (CardParts.TextOf((links[person] as JsonObject)?["macro"]) is { } theirs && macros[theirs] is JsonObject before)
-					before["text"] = PictureTags.ForMinor(CardParts.TextOf(before["text"]));
+				if (CardParts.TextOf((links[person] as JsonObject)?["macro"]) is { } theirs && macros[theirs] is JsonObject prompt)
+					prompt["text"] = PictureTags.ForMinor(CardParts.TextOf(prompt["text"]));
 			if (parts.Looks != null)
 			{
-				if (macro == null)
-				{
-					sent.Macro = macro = PictureTags.MacroFor(parts.ShortName, taken);
-					link["macro"] = macro;
-				}
+				if (macro != before)
+					sent.Macro = macro;
+				link["macro"] = macro;
 				macros[macro] = new JsonObject
 				{
 					["label"] = PictureTags.LabelFor(CardText.Label(parts.ShortName), CardText.Label(colony)),

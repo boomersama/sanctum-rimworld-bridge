@@ -67,7 +67,7 @@ Don't want any of this? Turn off **Send what happens to people too** in the mod'
 
 ### Prompts for pictures
 
-Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with commas, from A to Z. It is a macro of their own, such as `{{pawn_vera}}`, that keeps its name when the pawn's changes. In Sanctum, type `{{` in the prompt of **Illustrate** or **Studio**, or in the style of Illustrate's pictures in chats, and choose someone by name. The tags go in when the picture is made, so the gallery shows the real prompt. The plugin's page shows everyone's macro and prompt, with buttons to copy them. The prompt is made anew with every update.
+Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with commas, from A to Z. It is a macro of their own, named after the card's file: `vera-279342.png` gives `{{vera_279342}}`. So two pawns called Vera never share one, and it stays the same when the pawn's name changes. In Sanctum, type `{{` in the prompt of **Illustrate** or **Studio**, or in the style of Illustrate's pictures in chats, and choose someone by name. The tags go in when the picture is made, so the gallery shows the real prompt. The plugin's page shows everyone's macro and prompt, with buttons to copy them. The prompt is made anew with every update.
 
 - `1boy`, `1girl` or `1other`, by gender.
 - The colors of hair and skin, and eyes, ears, horns, tail, nose, fur, wings and the like from genes. A tail that was cut off isn't in it. Genes of other mods count when they show, going by their names: `Fox tail` gives `fox tail`. A hair gene that says green, moss or olive gives `green hair`, also where the color itself is closer to blonde.

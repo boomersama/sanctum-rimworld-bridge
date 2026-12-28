@@ -195,18 +195,11 @@ namespace SanctumBridge.Tests
 		}
 
 		[Theory]
-		[InlineData("Vera", "pawn_vera")]
-		[InlineData("Zoë D'Arc", "pawn_zoe_d_arc")]
-		[InlineData("ベラ", "pawn")]
-		[InlineData("", "pawn")]
-		[InlineData(null, "pawn")]
-		public void MacroNames(string name, string macro)
-		{
-			Assert.Equal(macro, PictureTags.MacroFor(name, None));
-			Assert.Equal(macro + "_3", PictureTags.MacroFor(name, new[] { macro, macro + "_2" }));
-			Assert.True(PictureTags.IsMacro(macro));
-			Assert.True(PictureTags.IsMacro(PictureTags.MacroFor(new string('x', 500), None)));
-		}
+		[InlineData("vera-279342", "vera_279342")]
+		[InlineData("zoe-d-arc-34ba1b", "zoe_d_arc_34ba1b")]
+		[InlineData("card-0a1b2c", "card_0a1b2c")]
+		[InlineData("19-34ba1b", "pawn_19_34ba1b")]
+		public void MacroNames(string card, string macro) => Assert.Equal(macro, PictureTags.MacroFor(card));
 
 		[Fact]
 		public void LabelsFitInSanctum()
@@ -244,19 +237,21 @@ namespace SanctumBridge.Tests
 		public async Task EveryoneGetsAMacroOfTheirOwnThatStays()
 		{
 			using FakeSanctum sanctum = new FakeSanctum();
-			Assert.Equal("pawn_vera", (await Send(sanctum, Pawn("Vera"), "rw-1")).Macro);
-			Assert.Equal("pawn_vera_2", (await Send(sanctum, Pawn("Vera"), "rw-2")).Macro);
-			Assert.Equal("Vera (New Hope)", (string)Macros(sanctum)["pawn_vera_2"]["label"]);
-			Assert.Equal(Vera().Text(true), Prompt(sanctum, "pawn_vera"));
+			Assert.Equal("card_0", (await Send(sanctum, Pawn("Vera"), "rw-1")).Macro);
+			Assert.Equal("card_1", (await Send(sanctum, Pawn("Vera"), "rw-2")).Macro);
+			Assert.Equal("Vera (New Hope)", (string)Macros(sanctum)["card_1"]["label"]);
+			Assert.Equal(Vera().Text(true), Prompt(sanctum, "card_0"));
 
 			CardParts renamed = Pawn("Vee");
 			renamed.Looks = new PictureTags();
 			renamed.Looks.Add("1girl", "one-eyed");
 			Assert.Null((await Send(sanctum, renamed, "rw-1", Existing.Update)).Macro);
-			Assert.Equal("Vee (New Hope)", (string)Macros(sanctum)["pawn_vera"]["label"]);
-			Assert.Equal("1girl, one-eyed", Prompt(sanctum, "pawn_vera"));
-			Assert.Null((await Send(sanctum, renamed, "rw-1", Existing.New)).Macro);
-			Assert.Equal(2, Macros(sanctum).Count);
+			Assert.Equal("Vee (New Hope)", (string)Macros(sanctum)["card_0"]["label"]);
+			Assert.Equal("1girl, one-eyed", Prompt(sanctum, "card_0"));
+
+			// A new card has another file.
+			Assert.Equal("card_2", (await Send(sanctum, renamed, "rw-1", Existing.New)).Macro);
+			Assert.Equal(new[] { "card_1", "card_2" }, Macros(sanctum).Select(m => m.Key).OrderBy(k => k));
 		}
 
 		[Fact]
@@ -264,17 +259,17 @@ namespace SanctumBridge.Tests
 		{
 			using FakeSanctum sanctum = new FakeSanctum();
 			await Send(sanctum, Pawn("Kid", true), "rw-1");
-			Assert.Equal(Vera().Text(false), Prompt(sanctum, "pawn_kid"));
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_0"));
 			await Send(sanctum, Pawn("Listed"), "rw-2", Existing.Ask, "rw-2");
-			Assert.Equal(Vera().Text(false), Prompt(sanctum, "pawn_listed"));
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_1"));
 
 			// The player made them younger on the card.
 			await Send(sanctum, Pawn("Edited", false, "30"), "rw-3");
-			Assert.Equal(Vera().Text(true), Prompt(sanctum, "pawn_edited"));
+			Assert.Equal(Vera().Text(true), Prompt(sanctum, "card_2"));
 			string id = (string)sanctum.Storage["sent"]["rw-3"]["card"];
 			sanctum.Cards[id]["data"]["extensions"]["sanctum"]["fields"]["age"] = "16";
 			await Send(sanctum, Pawn("Edited", false, "30"), "rw-3", Existing.Update);
-			Assert.Equal(Vera().Text(false), Prompt(sanctum, "pawn_edited"));
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_2"));
 		}
 
 		[Fact]
@@ -283,8 +278,8 @@ namespace SanctumBridge.Tests
 			using FakeSanctum sanctum = new FakeSanctum();
 			await Send(sanctum, Pawn("Vera"), "rw-1");
 			await Send(sanctum, Pawn("Other"), "rw-2", Existing.Ask, "rw-1");
-			Assert.Equal(Vera().Text(false), Prompt(sanctum, "pawn_vera"));
-			Assert.Equal(Vera().Text(true), Prompt(sanctum, "pawn_other"));
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_0"));
+			Assert.Equal(Vera().Text(true), Prompt(sanctum, "card_1"));
 		}
 
 		[Fact]
@@ -305,7 +300,7 @@ namespace SanctumBridge.Tests
 			await Send(sanctum, Pawn("Vera"), "rw-1");
 			((JsonObject)sanctum.Storage["sent"]).Remove("rw-1");
 			await Send(sanctum, Pawn("Other"), "rw-2");
-			Assert.Equal(new[] { "pawn_other" }, Macros(sanctum).Select(m => m.Key));
+			Assert.Equal(new[] { "card_1" }, Macros(sanctum).Select(m => m.Key));
 
 			// While an update is going on.
 			sanctum.Meanwhile = body =>
