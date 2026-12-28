@@ -1,10 +1,13 @@
 // The plugin's page in Sanctum. The mod keeps what it sent in this plugin's storage:
-//   sent              { [pawn]: { card, kind, id, copies, was, book, log, name, colony, at } }
+//   sent              { [pawn]: { card, kind, id, copies, was, book, log, macro, name, colony, at } }
 //                       kind    "characters" (also when it's missing) or "personas"
 //                       copies  ids of cards made from it, of the other kind
 //                       was     id of the card that was deleted while its copies went on
 //                       book    id of the lorebook
 //                       log     { count, latest: [title] }, or null: the book was deleted in Sanctum
+//                       macro   what their prompt is called, without the braces
+//   picture:macros    { [macro]: { label, text } }: prompts for pictures. Sanctum offers these in
+//                     Illustrate and Studio, so the key is Sanctum's
 //   page:sort         { by, desc }: how this page orders them
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
 // Names come from the game and its mods, so they only ever go in as text (h and fill do that).
@@ -39,8 +42,12 @@ const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle
 const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 let shown;
 let sent = {};
-/** Whose latest events are open. */
+let macros = {};
+/** Whose latest events are open, and whose prompt. */
 const open = new Set();
+const openPrompts = new Set();
+/** Sanctum fills the macros in. One from before it could only has the prompt to copy. */
+const fillsIn = !!window.sanctum.media?.macros;
 /** Whether the last look at the list failed. */
 let lost = false;
 let sort = { by: 'sent', desc: true };
@@ -51,8 +58,8 @@ const colonyIds = new Map();
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const texts = (v) => (Array.isArray(v) ? v.filter((t) => typeof t === 'string') : []);
-const read = async () => {
-	const now = await storage.get('sent');
+const read = async (key = 'sent') => {
+	const now = await storage.get(key);
 	return isObject(now) ? now : {};
 };
 
@@ -72,6 +79,8 @@ async function unlink(e, pawn, name) {
 			const { [pawn]: gone, ...rest } = await read();
 			if (!gone) return false;
 			await undo.storage.set('sent', rest);
+			const { [gone.macro]: prompt, ...others } = await read('picture:macros');
+			if (prompt) await undo.storage.set('picture:macros', others);
 			for (const card of [...texts([gone.card, gone.was]), ...texts(gone.copies)])
 				await undo.storage.set(`marks:${card}`, null);
 		}
@@ -105,13 +114,36 @@ function when(at) {
 	return [' · ', time];
 }
 
+async function copy(text, what) {
+	try {
+		await ui.copy(text);
+		// The bar shows this on phones too only when something is wrong.
+		void ui.notify(`${what} copied`);
+	} catch (e) {
+		say(errorText(e), true);
+	}
+}
+
+/** { macro, text } of someone's prompt, or null: it comes with an update from the game. */
+function promptOf({ macro }) {
+	const text = Object.hasOwn(macros, macro ?? '') && macros[macro]?.text;
+	return typeof text === 'string' && text ? { macro: `{{${macro}}}`, text } : null;
+}
+
+/** What can be copied, for the menu and for the buttons. */
+const copies = ({ macro, text }) => [
+	fillsIn && { label: 'Copy macro', run: () => copy(macro, 'Macro') },
+	{ label: 'Copy prompt', run: () => copy(text, 'Prompt') }
+].filter(Boolean);
+
 /** What can be done with someone: a right-click on their row, holding it, or ⋯. */
-const actions = (pawn, name) => [
+const actions = (pawn, name, prompt) => [
 	{ heading: name },
+	...(prompt ? [...copies(prompt), '-'] : []),
 	{ label: 'Unlink', danger: true, run: (e) => unlink(e, pawn, name) }
 ];
 
-function moreButton(pawn, name) {
+function moreButton(pawn, name, prompt) {
 	return h(
 		'button',
 		{
@@ -121,7 +153,7 @@ function moreButton(pawn, name) {
 			'aria-label': `More for ${name}`,
 			'aria-haspopup': 'menu',
 			dataset: { pawn, does: 'more' },
-			onclick: (e) => (menu ? menu(e, name, actions(pawn, name)) : unlink(e, pawn, name))
+			onclick: (e) => (menu ? menu(e, name, actions(pawn, name, prompt)) : unlink(e, pawn, name))
 		},
 		icon('M5 12h.01M12 12h.01M19 12h.01', { size: 16, stroke: 2.6 })
 	);
@@ -181,8 +213,34 @@ function logOf(pawn, name, { book, log }) {
 	return h('p', { class: 'none' }, 'No log yet. It comes with an update from the game.');
 }
 
+function promptFold(pawn, prompt) {
+	return h(
+		'details',
+		{
+			class: 'log prompt',
+			open: openPrompts.has(pawn),
+			ontoggle: (e) => (e.target.open ? openPrompts.add(pawn) : openPrompts.delete(pawn))
+		},
+		h(
+			'summary',
+			{ dataset: { pawn, does: 'prompt' } },
+			'Picture prompt',
+			fillsIn && [' ', h('code', null, prompt.macro)]
+		),
+		h('p', null, prompt.text),
+		h(
+			'div',
+			{ class: 'copy' },
+			copies(prompt).map(({ label, run }) =>
+				h('button', { type: 'button', class: 'btn', dataset: { pawn, does: label }, onclick: run }, label)
+			)
+		)
+	);
+}
+
 function person([pawn, about]) {
 	const name = String(about.name ?? '');
+	const prompt = promptOf(about);
 	const persona = about.kind === 'personas';
 	const both = texts(about.copies).length > 0;
 	const li = h(
@@ -202,11 +260,12 @@ function person([pawn, about]) {
 					when(about.at)
 				)
 			),
-			moreButton(pawn, name)
+			moreButton(pawn, name, prompt)
 		),
-		logOf(pawn, name, about)
+		logOf(pawn, name, about),
+		prompt && promptFold(pawn, prompt)
 	);
-	holdMenu?.(li, name, () => actions(pawn, name));
+	holdMenu?.(li, name, () => actions(pawn, name, prompt));
 	return li;
 }
 
@@ -275,7 +334,7 @@ function draw(clear = false) {
 		const [, p] = one;
 		if (picked.colony !== 'all' && idOf(colonyOf(one)) !== picked.colony) return false;
 		if (picked.kind !== 'all' && !isKind(one, picked.kind)) return false;
-		const text = [p.name, p.colony, ...texts(p.log?.latest)].join('\n').toLowerCase();
+		const text = [p.name, p.colony, ...texts([p.macro]), ...texts(p.log?.latest)].join('\n').toLowerCase();
 		return words.every((w) => text.includes(w));
 	});
 	if (inBar) tellBar(all, people.length, clear);
@@ -327,13 +386,14 @@ function nobody() {
 }
 
 async function refresh() {
-	const now = await read();
-	const text = JSON.stringify(now);
+	const [now, prompts] = await Promise.all([read(), read('picture:macros')]);
+	const text = JSON.stringify([now, prompts]);
 	if (text === shown) return;
 	// Until someone is there, the steps are what the page is for.
 	if (shown === undefined) $('setup').open = !Object.values(now).some(isObject);
 	shown = text;
 	sent = now;
+	macros = prompts;
 	draw();
 }
 
@@ -357,6 +417,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '3
 	$('port').hidden = false;
 }
 
+$('fills').hidden = !fillsIn;
 $('find').addEventListener('input', () => draw());
 document.body.classList.toggle('framed', inBar);
 if (inBar)

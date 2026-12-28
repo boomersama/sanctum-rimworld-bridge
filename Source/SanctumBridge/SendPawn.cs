@@ -85,6 +85,8 @@ namespace SanctumBridge
 				: sent.Cards > 1 ? "BLSanctumBridge.UpdatedAll" : "BLSanctumBridge.Updated").Translate(card.ShortName, sent.Cards);
 			if (sent.Events > 0)
 				text += " " + (sent.Events == 1 ? "BLSanctumBridge.LogEntry" : "BLSanctumBridge.LogEntries").Translate(sent.Events);
+			if (sent.Macro != null)
+				text += " " + "BLSanctumBridge.Macro".Translate("{{" + sent.Macro + "}}");
 			if (sent.Beside)
 				text += " " + "BLSanctumBridge.Beside".Translate();
 			List<string> kept = sent.Kept.Select(card.PartLabel).Distinct().ToList();

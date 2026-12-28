@@ -65,6 +65,23 @@ All of this goes along for people of any age, also what mods add to the log. The
 
 Don't want any of this? Turn off **Send what happens to people too** in the mod's settings. Then the mod remembers and sends nothing new.
 
+### Prompts for pictures
+
+Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with commas, from A to Z. It is a macro of their own, such as `{{pawn_vera}}`, that keeps its name when the pawn's changes. In Sanctum, type `{{` in the prompt of **Illustrate** or **Studio**, or in the style of Illustrate's pictures in chats, and choose someone by name. The tags go in when the picture is made, so the gallery shows the real prompt. The plugin's page shows everyone's macro and prompt, with buttons to copy them. The prompt is made anew with every update.
+
+- `1boy`, `1girl` or `1other`, by gender.
+- The colors of hair and skin, and eyes, ears, horns, tail, nose, fur, wings and the like from genes. A tail that was cut off isn't in it. Genes of other mods count when they show, going by their names: `Fox tail` gives `fox tail`. A hair gene that says green, moss or olive gives `green hair`, also where the color itself is closer to blonde.
+- The kind of hair and beard as far as its name says it (`Ponytails`, `Mohawk`), its length, and tattoos.
+- Scars, lost eyes and limbs, and implants.
+- The build, and from 40 on that someone is `mature` or `old`, unless a gene keeps them from aging.
+- With [RCP] Lovin', the size of the breasts.
+
+There are no clothes in it, and nothing about genitals or being nude. All tags are from the list of the Anima model, apart from the two below.
+
+For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it always has `fully clothed` and `safe`. No setting changes this.
+
+The macros need a Sanctum from 28 December 2026 or later. An older one has the prompts on the plugin's page only.
+
 ### Updating a card
 
 Send the same pawn again to update its card, portrait and log. Anything you changed or deleted in Sanctum stays that way, and the game tells you what it left alone. When a pawn no longer has something, such as a title, that field comes off the card. If you gave the field another title, or a macro on the card uses it, it stays and is empty.

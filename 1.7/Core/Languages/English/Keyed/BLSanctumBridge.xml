@@ -5,6 +5,7 @@
 	<BLSanctumBridge.Sent>{0} was sent to Sanctum.</BLSanctumBridge.Sent>
 	<BLSanctumBridge.Updated>Updated {0}'s card in Sanctum.</BLSanctumBridge.Updated>
 	<BLSanctumBridge.UpdatedAll>Updated {0}'s {1} cards in Sanctum.</BLSanctumBridge.UpdatedAll>
+	<BLSanctumBridge.Macro>Write {0} in Illustrate or Studio for a picture of them.</BLSanctumBridge.Macro>
 	<BLSanctumBridge.LogEntry>One new log entry.</BLSanctumBridge.LogEntry>
 	<BLSanctumBridge.LogEntries>{0} new log entries.</BLSanctumBridge.LogEntries>
 	<BLSanctumBridge.Beside>The picture on the card stays, and the new portrait is in its image set RimWorld.</BLSanctumBridge.Beside>

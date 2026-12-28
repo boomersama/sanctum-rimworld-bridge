@@ -37,6 +37,8 @@ namespace SanctumBridge
 		public int Events;
 		/// <summary>Parts of the cards that kept what was written in Sanctum.</summary>
 		public List<string> Kept = new List<string>();
+		/// <summary>What the pawn's prompt is called in Sanctum, when that is new: "pawn_vera".</summary>
+		public string Macro;
 	}
 
 	/// <summary>
@@ -45,11 +47,12 @@ namespace SanctumBridge
 	/// the same update. The pawn's log goes in one lorebook for all of them, see <see cref="LogBook"/>.
 	///
 	/// The plugin in Sanctum remembers which cards belong to which pawn ("sent"), and what was sent
-	/// to a card ("marks:" and its id, see <see cref="CardHistory"/>). Works on any thread.
+	/// to a card ("marks:" and its id, see <see cref="CardHistory"/>). Sanctum offers what is under "picture:macros"
+	/// while a prompt for a picture is typed. Works on any thread.
 	/// </summary>
 	internal class Bridge
 	{
-		private const string Links = "sent", Marks = "marks:";
+		private const string Links = "sent", Marks = "marks:", Macros = "picture:macros";
 
 		private readonly SanctumClient sanctum;
 		private readonly CardParts parts;
@@ -150,11 +153,57 @@ namespace SanctumBridge
 			link["name"] = parts.Name;
 			link["colony"] = CardText.Label(colony);
 			link["at"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+			await ShareTags(sent);
 			await Remember();
+			if (unlinked)
+				await sanctum.Store(Macros, await TagsWithout(Text("macro")));
 			if (unlinked)
 				foreach (string id in cards.Select(c => c.Id).Append(Id("was")).Where(id => id != null))
 					await sanctum.Store(Marks + id, null);
 			return sent;
+		}
+
+		// ---------- the prompt for pictures ----------
+
+		/// <summary>
+		/// The pawn's prompt, under a name that stays the same. Without the tags for adults when the
+		/// game or a card says that someone is under 18, and then those go from what was sent before too.
+		/// </summary>
+		private async Task ShareTags(Sent sent)
+		{
+			string macro = PictureTags.IsMacro(Text("macro")) ? Text("macro") : null;
+			JsonObject macros = await TagsWithout(null);
+			List<string> taken = links.Select(l => CardParts.TextOf((l.Value as JsonObject)?["macro"])).Append(macro).ToList();
+			// Of someone who was unlinked, or whose prompt can't be read any more.
+			foreach (string name in macros.Select(m => m.Key).Where(n => n == macro || !taken.Contains(n)).ToList())
+				macros.Remove(name);
+			foreach (string person in minors)
+				if (CardParts.TextOf((links[person] as JsonObject)?["macro"]) is { } theirs && macros[theirs] is JsonObject before)
+					before["text"] = PictureTags.ForMinor(CardParts.TextOf(before["text"]));
+			if (parts.Looks != null)
+			{
+				if (macro == null)
+				{
+					sent.Macro = macro = PictureTags.MacroFor(parts.ShortName, taken);
+					link["macro"] = macro;
+				}
+				macros[macro] = new JsonObject
+				{
+					["label"] = PictureTags.LabelFor(CardText.Label(parts.ShortName), CardText.Label(colony)),
+					["text"] = parts.Looks.Text(!parts.Minor && !minors.Contains(source))
+				};
+			}
+			if (!JsonNode.DeepEquals(macros, await TagsWithout(null)))
+				await sanctum.Store(Macros, macros);
+		}
+
+		/// <summary>Everyone's prompts, but not this one.</summary>
+		private async Task<JsonObject> TagsWithout(string macro)
+		{
+			JsonObject macros = (await sanctum.Stored(Macros))?.DeepClone() as JsonObject ?? new JsonObject();
+			if (macro != null)
+				macros.Remove(macro);
+			return macros;
 		}
 
 		// ---------- the pawn's cards ----------
@@ -335,6 +384,7 @@ namespace SanctumBridge
 				["copies"] = new JsonArray(),
 				["book"] = book,
 				["log"] = book == null ? null : link["log"]?.DeepClone(),
+				["macro"] = Text("macro"),
 				["name"] = parts.Name
 			};
 			await Remember();
