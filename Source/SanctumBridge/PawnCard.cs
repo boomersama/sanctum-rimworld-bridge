@@ -57,6 +57,7 @@ namespace SanctumBridge
 			Part("health", Health);
 			Part("backstory", Backstory);
 			Part("traits", Traits);
+			Part("relationships", ReadRelationships);
 			Part("skills", Skills);
 			Part("abilities", Abilities);
 			Part("genes", Genes);
@@ -310,6 +311,23 @@ namespace SanctumBridge
 				.Select(t => Entry(TraitLabel(t), About(t.CurrentData.description)))));
 			Text("incapable_of", Names(pawn.CombinedDisabledWorkTags.GetAllSelectedItems<WorkTags>()
 				.Where(t => t != WorkTags.None).Select(t => t.LabelTranslated().CapitalizeFirst())));
+		}
+
+		/// <summary>The Social tab: the same people in the same order.</summary>
+		private void ReadRelationships()
+		{
+			List<Relationships.Person> people = PawnSocial.Read(pawn);
+			if (people.Count == 0)
+				return;
+			string Column(string name) => Clean(("BLSanctumBridge.Relationships." + name).Translate(Relationships.Someone).Resolve());
+			string title = Title("relationships");
+			KeyFor("relationships", title);
+			Parts.AddRelationships(title, new Relationships(
+				new[] { "Name", "Relationship", "Opinion", "Theirs", "Status" }.Select(Column).ToArray(), people)
+			{
+				Minor = !LovinTab.IsAdult(pawn),
+				Minors = people.Where(p => p.IsMinor).Select(p => p.Source).ToHashSet()
+			});
 		}
 
 		/// <summary>The Bio tab grays out a trait that a gene holds back; here a word does that.</summary>

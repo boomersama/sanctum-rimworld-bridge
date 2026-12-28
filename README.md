@@ -14,6 +14,7 @@ Open a pawn's **Bio** tab and click the card button at the top right, next to Ba
 | Health: scars, missing parts, implants, and conditions that don't heal by themselves, such as a bad back. Nothing that passes, such as a flu, a fresh wound, an addiction or a pregnancy | `health` |
 | The same for private parts, and what is about sex or being able to have children, such as a vasectomy. Only for people who are 18 or older, both biologically and chronologically | `lovin_intimate_health` |
 | Backstories, traits | `childhood`, `adulthood`, `traits` |
+| The Social tab: who they know, how they are related, and what the two think of each other | `relationships` |
 | Skills, passions, work they can't do | `medicine_skill` and so on, `passions`, `incapable_of` |
 | Abilities, favorite color, unwavering loyalty | `abilities`, `favorite_color`, `unwaveringly_loyal` |
 | Xenotype (nothing for baseliners), genes (without those that only set a color or build, which the appearance has) | `xenotype`, `genes` |
@@ -31,6 +32,16 @@ Every field follows the same rules:
 - Things that each have something to say get a line each, with a colon after the name: `Kind: Vera is an exceptionally kind person.`
 - Everything starts with a capital letter: `Medicine: Burning passion`.
 - Records and Lovin' lines with a zero are left out.
+- Relationships are a table in Markdown, with the same people and in the same order as in the game:
+
+  ```
+  | Name | Relationship | {{char}}'s opinion of them | Their opinion of {{char}} | Status |
+  | - | - | - | - | - |
+  | Ann 'Red' Lee | Wife | +72 | +64 |  |
+  | Bo 'Bo' Stone | Brother | -12 | +5 | Dead |
+  ```
+
+  **Status** is what the game says at the end of a row, such as `Dead` or `Hostile, The Red Fangs`. The column is left out when it has nothing for anyone. On a persona, the table says `{{user}}`. Animals have no opinions. When either of the two is under 18, in the game or on their card, the table doesn't say that they are lovers, spouses or exes, and an edited table that would say so is written anew.
 
 ### What the model sees
 
@@ -119,7 +130,7 @@ If **Characters** is already open in Sanctum, reload it to see new and updated c
 - Turn the plugin off, and the mod sends nothing.
 - The plugin's only permission is a place in Sanctum's menu. It keeps a list of who was sent (name, colony, time, cards, lorebook and the titles of their last 5 log entries) and hashes of what was sent for each part of their card, to tell your edits from the game's.
 - The card itself has the number of its last update, the id of its lorebook, and a random id that it shares with a persona made from it. An entry in a lorebook that is for adults only has a hash for each person in it. A card that you export brings its lorebook along, as Sanctum does with every linked lorebook. Take the lorebook off the card first if the log is not for others.
-- Text from the game can't run as a macro or a template in Sanctum: curly braces are left out. The card's context template, and the condition around what is about sex, are always the same and have nothing from the game in them.
+- Text from the game can't run as a macro or a template in Sanctum: curly braces are left out. The `{{char}}` in the relationships comes from the mod. The card's context template, and the condition around what is about sex, are always the same and have nothing from the game in them.
 - A pawn, and each event in a log, is recognized by a hash. World seeds and save names are not sent. The colony's name and the in-game date are.
 
 ## Performance

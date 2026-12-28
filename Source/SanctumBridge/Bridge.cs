@@ -149,6 +149,11 @@ namespace SanctumBridge
 			else
 				cards.Add(await Create());
 			await UpdateLog(cards, sent);
+			if (parts.Relationships != null)
+			{
+				parts.Relationships.Minors = minors;
+				parts.Relationships.Minor |= minors.Contains(source);
+			}
 			foreach (Target card in cards)
 				await Update(card, sent);
 			sent.Cards = cards.Count;
@@ -436,7 +441,8 @@ namespace SanctumBridge
 			string id = Id("book");
 			JsonObject book = id == null ? null : await sanctum.Book(id);
 			List<string> people = cards.Select(c => CardParts.BookIn(c.Card)).Append(book).SelectMany(LogBook.PeopleIn)
-				.Concat(log?.All.SelectMany(e => e.People) ?? Enumerable.Empty<string>()).Distinct().ToList();
+				.Concat(log?.All.SelectMany(e => e.People) ?? Enumerable.Empty<string>())
+				.Concat(parts.Relationships?.Lovers ?? Enumerable.Empty<string>()).Distinct().ToList();
 			await FindMinors(cards, people);
 			LogBook.Changes changes = new LogBook.Changes();
 			bool taken = false;

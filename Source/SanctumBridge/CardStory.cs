@@ -21,7 +21,9 @@ namespace SanctumBridge
 			{%- set lines = namespace(list=[]) -%}
 			{%- for one in plain(value).split('\n') if one | trim -%}{%- set lines.list = lines.list + [one] -%}{%- endfor -%}
 			{%- if lines.list -%}
-			{{ '\n' ~ title ~ (':\n- ' if lines.list | length > 1 else ': ') ~ lines.list | join('\n- ') }}
+			{%- if lines.list[0].startswith('|') -%}{{ '\n' ~ title ~ ':\n' ~ lines.list | join('\n') }}
+			{%- else -%}{{ '\n' ~ title ~ (':\n- ' if lines.list | length > 1 else ': ') ~ lines.list | join('\n- ') }}
+			{%- endif -%}
 			{%- endif -%}
 			{%- endmacro -%}
 			{%- macro used(there, value, sent) -%}{{ 'yes' if there and (plain(value) | lower in sent or '{' ~ '{' in plain(value)) }}{%- endmacro -%}
@@ -42,7 +44,7 @@ namespace SanctumBridge
 			{%- if field.key.endswith('_skill') and field.value is number -%}
 			{%- set skills.list = skills.list + [field.title | replace(' skill', '') ~ ' ' ~ field.value] -%}
 			{%- elif not field.key.startswith('records_') and not field.key.startswith('lovin_') -%}
-			{{ line(field.title or field.key, field.value) }}
+			{{ line(field.title or field.key, plain(field.value) | replace('{' ~ '{char}' ~ '}', name) if field.key == 'relationships' else field.value) }}
 			{%- endif -%}
 			{%- endfor -%}
 			{{ line('Skills (0 to 20)', skills.list) }}

@@ -52,6 +52,12 @@
 	<BLSanctumBridge.Notes>Sent from RimWorld with [BL] Sanctum Bridge. Colony: {0}. Date: {1}.</BLSanctumBridge.Notes>
 	<BLSanctumBridge.BirthDate>{0} of {1}, {2}</BLSanctumBridge.BirthDate>
 	<BLSanctumBridge.RoyalTitle>{0}, honor {1}</BLSanctumBridge.RoyalTitle>
+	<!-- The columns of the relationships. {0}: whose card it is -->
+	<BLSanctumBridge.Relationships.Name>Name</BLSanctumBridge.Relationships.Name>
+	<BLSanctumBridge.Relationships.Relationship>Relationship</BLSanctumBridge.Relationships.Relationship>
+	<BLSanctumBridge.Relationships.Opinion>{0}'s opinion of them</BLSanctumBridge.Relationships.Opinion>
+	<BLSanctumBridge.Relationships.Theirs>Their opinion of {0}</BLSanctumBridge.Relationships.Theirs>
+	<BLSanctumBridge.Relationships.Status>Status</BLSanctumBridge.Relationships.Status>
 	<BLSanctumBridge.Status.Prisoner>Prisoner</BLSanctumBridge.Status.Prisoner>
 	<BLSanctumBridge.Status.Slave>Slave</BLSanctumBridge.Status.Slave>
 	<BLSanctumBridge.SkillTitle>{0} skill</BLSanctumBridge.SkillTitle>
@@ -80,6 +86,7 @@
 	<BLSanctumBridge.Field.childhood>Childhood</BLSanctumBridge.Field.childhood>
 	<BLSanctumBridge.Field.adulthood>Adulthood</BLSanctumBridge.Field.adulthood>
 	<BLSanctumBridge.Field.traits>Traits</BLSanctumBridge.Field.traits>
+	<BLSanctumBridge.Field.relationships>Relationships</BLSanctumBridge.Field.relationships>
 	<BLSanctumBridge.Field.incapable_of>Incapable of</BLSanctumBridge.Field.incapable_of>
 	<BLSanctumBridge.Field.passions>Passions</BLSanctumBridge.Field.passions>
 	<BLSanctumBridge.Field.favorite_color>Favorite color</BLSanctumBridge.Field.favorite_color>
