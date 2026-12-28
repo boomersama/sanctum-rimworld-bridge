@@ -120,6 +120,13 @@ namespace SanctumBridge.Tests
 		}
 
 		[Fact]
+		public void WhatIsForAdultsCanBeForgotten() => Assert.Equal("1boy, scar on face", Of(t =>
+		{
+			t.Add("1boy", "scar on face", "scar on leg", "prosthetic leg", "muscular", "tattoo");
+			t.KeepForEveryone();
+		}));
+
+		[Fact]
 		public void BaldHasNoHairColor() => Assert.Equal("bald", Of(t =>
 		{
 			t.AddHairColor("Black");

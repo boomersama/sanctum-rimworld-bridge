@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace SanctumBridge
@@ -30,9 +31,13 @@ namespace SanctumBridge
 			Tattoo(pawn.style?.FaceTattoo, true, tags);
 			Health(pawn, tags);
 
-			// The body. The prompt leaves these out for anyone under 18, and here they aren't even read.
+			// The prompt leaves the body out for anyone under 18. Here it isn't even read, and what
+			// a scar or a prosthesis said about it goes.
 			if (!LovinTab.IsAdult(pawn))
+			{
+				tags.KeepForEveryone();
 				return tags;
+			}
 			Tattoo(pawn.style?.BodyTattoo, false, tags);
 			if (pawn.story.bodyType == BodyTypeDefOf.Fat)
 				tags.Add("fat", Of(gender, "fat man", "fat woman", null));
@@ -70,7 +75,7 @@ namespace SanctumBridge
 			if (hair != null)
 			{
 				// Not when it was dyed over.
-				Gene color = genes.FirstOrDefault(g => g.def.hairColorOverride is { } own && own.IndistinguishableFrom(pawn.story.HairColor));
+				Gene color = genes.FirstOrDefault(g => g.def.hairColorOverride != null && IsFrom(g.def, pawn.story.HairColor));
 				if (color == null || !tags.AddNamedHairColor(Names(color.def)))
 					tags.AddHairColor(ColorNames.Name(pawn.story.HairColor, false));
 				tags.AddHairStyle(Names(hair), Kinds(hair));
@@ -78,6 +83,16 @@ namespace SanctumBridge
 			BeardDef beard = pawn.style?.beardDef;
 			if (beard != null && !beard.noGraphic && beard != BeardDefOf.NoBeard)
 				tags.AddBeard(Names(beard), Kinds(beard));
+		}
+
+		/// <summary>The game makes a gene's color a bit lighter or darker for each pawn, and never very dark or bright.</summary>
+		private static bool IsFrom(GeneDef gene, Color hair)
+		{
+			Color own = gene.hairColorOverride.Value;
+			float Bright(float change) => (own * (1f + change)).ClampToValueRange(GeneTuning.HairColorValueRange).maxColorComponent;
+			float bright = hair.maxColorComponent, scale = own.maxColorComponent > 0f ? bright / own.maxColorComponent : 1f;
+			return bright > Bright(-gene.randomBrightnessFactor) - 0.01f && bright < Bright(gene.randomBrightnessFactor) + 0.01f
+				&& Mathf.Abs(own.r * scale - hair.r) < 0.02f && Mathf.Abs(own.g * scale - hair.g) < 0.02f && Mathf.Abs(own.b * scale - hair.b) < 0.02f;
 		}
 
 		private static void Tattoo(TattooDef tattoo, bool face, PictureTags tags)

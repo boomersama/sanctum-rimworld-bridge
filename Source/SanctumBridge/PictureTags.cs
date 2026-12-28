@@ -68,6 +68,9 @@ namespace SanctumBridge
 
 		public void Add(params string[] some) => tags.UnionWith(some.Where(t => t != null));
 
+		/// <summary>Forgets what is only for adults.</summary>
+		public void KeepForEveryone() => tags.IntersectWith(Everyone);
+
 		/// <summary>From A to Z with commas, and numbers first.</summary>
 		/// <param name="adult">Only true when the game and the cards both say 18 or older.</param>
 		public string Text(bool adult) => Text(tags, adult);
