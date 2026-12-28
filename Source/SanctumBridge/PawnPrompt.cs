@@ -10,7 +10,7 @@ namespace SanctumBridge
 	/// Reads what <see cref="PictureTags"/> has tags for: what the game draws of a pawn, without the
 	/// clothes, and what is lastingly different about the body.
 	/// </summary>
-	internal static class PawnTags
+	internal static class PawnPrompt
 	{
 		private const int Mature = 40, Old = 60;
 
