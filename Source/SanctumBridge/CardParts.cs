@@ -155,6 +155,17 @@ namespace SanctumBridge
 			Add(Custom + key, new JsonObject { ["type"] = type, ["value"] = value });
 		}
 
+		/// <summary>The people the pawn knows. What a card gets of that depends on the card.</summary>
+		public Relationships Relationships { get; private set; }
+
+		private const string RelationshipsKey = "relationships";
+
+		public void AddRelationships(string title, Relationships people)
+		{
+			Relationships = people;
+			AddCustom(RelationshipsKey, title, "string", people.Table());
+		}
+
 		// ---------- to and from a card ----------
 
 		/// <summary>The whole card, as Sanctum (and any app that reads Character Card V3) takes it.</summary>
@@ -209,6 +220,12 @@ namespace SanctumBridge
 			int revision = RevisionOf(card, history);
 			bool minor = SaysMinor(card, history);
 			Changes changes = new Changes { Any = Rename(card, history, revision) };
+			if (this[Custom + RelationshipsKey] != null)
+			{
+				Relationships.Persona = kind == SanctumClient.Personas;
+				Relationships.Minor |= minor;
+				parts[Custom + RelationshipsKey]["value"] = Relationships.Table();
+			}
 			Dictionary<string, string> marks = new Dictionary<string, string>();
 			List<string> removed = minor ? RemoveAdultsOnly(card) : new List<string>();
 			changes.Any |= removed.Count > 0;
@@ -224,7 +241,10 @@ namespace SanctumBridge
 				JsonNode value = this[part];
 				string sent = history.At(part, revision), news = Mark(value);
 				string now = Mark(part.StartsWith(Tag) ? TagOf(card, sent) : Read(card, part));
-				bool edited = now != sent, stays = edited || !CanWrite(card, part);
+				// With a lover in it that has to go, it goes back to what the game says.
+				bool edited = now != sent && !(part == Custom + RelationshipsKey && now != CardHistory.Nothing
+					&& Relationships?.LeavesOut == true);
+				bool stays = edited || !CanWrite(card, part);
 				marks[part] = stays ? sent : news;
 				if (edited && value != null && news != now && news != sent)
 					changes.Kept.Add(part);
