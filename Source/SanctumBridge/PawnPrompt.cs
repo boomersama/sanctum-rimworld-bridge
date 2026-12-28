@@ -26,7 +26,7 @@ namespace SanctumBridge
 			// Fur has the color of the hair, and the game says that this is the color of the skin.
 			if (genes.All(g => g.def.fur == null))
 				tags.AddSkinColor(ColorNames.Name(pawn.story.SkinColor, true));
-			Hair(pawn, tags);
+			Hair(pawn, genes, tags);
 			Tattoo(pawn.style?.FaceTattoo, true, tags);
 			Health(pawn, tags);
 
@@ -63,13 +63,16 @@ namespace SanctumBridge
 			|| gene.endogeneCategory == EndogeneCategory.Headbone
 			|| gene.exclusionTags?.Any(t => t == "EyeColor" || t == "Tail") == true;
 
-		private static void Hair(Pawn pawn, PictureTags tags)
+		private static void Hair(Pawn pawn, List<Gene> genes, PictureTags tags)
 		{
 			// Babies have hair on paper, but the game doesn't draw it yet.
 			HairDef hair = pawn.DevelopmentalStage.Baby() ? null : pawn.story.hairDef;
 			if (hair != null)
 			{
-				tags.AddHairColor(ColorNames.Name(pawn.story.HairColor, false));
+				// Not when it was dyed over.
+				Gene color = genes.FirstOrDefault(g => g.def.hairColorOverride is { } own && own.IndistinguishableFrom(pawn.story.HairColor));
+				if (color == null || !tags.AddNamedHairColor(Names(color.def)))
+					tags.AddHairColor(ColorNames.Name(pawn.story.HairColor, false));
 				tags.AddHairStyle(Names(hair), Kinds(hair));
 			}
 			BeardDef beard = pawn.style?.beardDef;

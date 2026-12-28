@@ -104,6 +104,21 @@ namespace SanctumBridge.Tests
 		public void HairStyles(string names, string kinds, string tags) =>
 			Assert.Equal(tags, Of(t => t.AddHairStyle(names, kinds.Split(' '))));
 
+		[Theory]
+		[InlineData("RCP_HairGreenMuddy\nmuddy green hair", "green hair")]
+		[InlineData("RCP_HairMossBright\nbright moss hair", "green hair")]
+		[InlineData("RCP_HairOlive\nolive hair", "green hair")]
+		[InlineData("RCP_HairMustard\nmustard hair", "blonde hair")]
+		[InlineData("RCP_HairLimestone\nlimestone hair", "grey hair")]
+		[InlineData("RCP_HairSandstone\nsandstone hair", "")]
+		[InlineData("Hair_DarkReddish\ndark-reddish hair", "")]
+		public void SomeHairColorsGoByTheirName(string names, string expected)
+		{
+			bool named = false;
+			Assert.Equal(expected, Of(t => named = t.AddNamedHairColor(names)));
+			Assert.Equal(expected != "", named);
+		}
+
 		[Fact]
 		public void BaldHasNoHairColor() => Assert.Equal("bald", Of(t =>
 		{

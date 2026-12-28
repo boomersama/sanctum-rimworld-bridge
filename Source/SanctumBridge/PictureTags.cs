@@ -101,6 +101,18 @@ namespace SanctumBridge
 			_ => null
 		});
 
+		private static readonly (Regex Words, string[] Tags)[] HairColors = Table(
+			("green|moss|olive|sage|lime|viridian", "green hair"), ("mustard", "blonde hair"), ("limestone", "grey hair"));
+
+		/// <summary>From the name of the gene, for the colors that look like another one in numbers:
+		/// a muddy green is close to blonde. False when the name says none of them.</summary>
+		public bool AddNamedHairColor(string names)
+		{
+			int before = tags.Count;
+			AddAll(HairColors, names);
+			return tags.Count > before;
+		}
+
 		/// <summary>The same for skin. What is usual for a picture has no tag.</summary>
 		public void AddSkinColor(string color)
 		{
