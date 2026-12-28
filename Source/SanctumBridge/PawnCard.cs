@@ -65,6 +65,8 @@ namespace SanctumBridge
 			Parts.Minors = PawnsFinder.All_AliveOrDead.Append(pawn)
 				.Where(p => p.RaceProps.Humanlike && !LovinTab.IsAdult(p)).Select(SourceOf).ToHashSet();
 			Part("lovin", Lovin);
+			Part("prompt", () => Parts.Looks = PawnTags.Read(pawn));
+			Parts.ShortName = ShortName;
 			// Sanctum wants a name, whatever the player or a mod did to this one.
 			if (Parts.Name.Length == 0)
 			{

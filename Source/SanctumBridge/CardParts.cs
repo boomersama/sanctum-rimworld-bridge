@@ -70,6 +70,10 @@ namespace SanctumBridge
 
 		/// <summary>The portrait as a PNG, or null.</summary>
 		public byte[] Picture { get; set; }
+		/// <summary>What the prompt for a picture is made of. Not on the card. Null when a mod broke it.</summary>
+		public PictureTags Looks { get; set; }
+		/// <summary>What the game calls the pawn. The card has the full name.</summary>
+		public string ShortName { get; set; }
 
 		/// <summary>Some of it couldn't be read, so what is missing here may still be there in the game.</summary>
 		public bool Incomplete { get; set; }

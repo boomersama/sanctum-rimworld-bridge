@@ -30,14 +30,25 @@ namespace SanctumBridge
 		/// </summary>
 		public static IEnumerable<(string Key, object Value)> Read(Pawn pawn)
 		{
-			if (!IsAdult(pawn) || !(pawn.IsColonist || pawn.IsPrisonerOfColony)
-				|| ModLister.GetActiveModWithIdentifier("RCP.Lovin", ignorePostfix: true) == null)
+			if (!IsKnown(pawn))
 				return Enumerable.Empty<(string, object)>();
 			object profile = Call("CompLovin", "ProfileOf", pawn);
 			return profile == null ? Enumerable.Empty<(string, object)>()
 				: Measurements(pawn).Concat(Preferences(pawn, profile)).Concat(History(profile))
 					.Where(l => !(l.Value is int number ? number == 0 : ((string)l.Value).NullOrEmpty()))
 					.Select(l => (CardParts.AdultsOnly + l.Key, l.Value));
+		}
+
+		private static bool IsKnown(Pawn pawn) => IsAdult(pawn) && (pawn.IsColonist || pawn.IsPrisonerOfColony)
+			&& ModLister.GetActiveModWithIdentifier("RCP.Lovin", ignorePostfix: true) != null;
+
+		/// <summary>From 0, an AA, to 10, a J. Null without breasts, and for everyone the tab isn't for.</summary>
+		public static int? Cup(Pawn pawn)
+		{
+			if (!IsKnown(pawn))
+				return null;
+			object[] args = { pawn, Enum.Parse(TypeOf("Feature"), "Breasts"), 0f };
+			return (bool)Call("Measurements", "TryGet", args) ? (int)Call("Measurements", "Cup", args[2]) : (int?)null;
 		}
 
 		private static IEnumerable<(string Key, object Value)> Measurements(Pawn pawn)
