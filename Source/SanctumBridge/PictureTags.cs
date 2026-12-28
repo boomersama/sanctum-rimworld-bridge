@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace SanctumBridge
@@ -336,28 +334,12 @@ namespace SanctumBridge
 
 		// ---------- the macro ----------
 
-		private const int MaxName = 24;
-
-		/// <summary>A macro that no one else has: "pawn_vera", then "pawn_vera_2".</summary>
-		public static string MacroFor(string name, ICollection<string> taken)
+		/// <summary>The name of the card's file, which no other card has: "vera_279342" for "vera-279342".
+		/// Sanctum's macros have no hyphens, and start with a letter.</summary>
+		public static string MacroFor(string card)
 		{
-			StringBuilder slug = new StringBuilder("pawn");
-			bool gap = true;
-			foreach (char c in (name ?? "").Normalize(NormalizationForm.FormD).ToLowerInvariant())
-			{
-				if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9')
-				{
-					slug.Append(gap ? "_" : "").Append(c);
-					gap = false;
-				}
-				// An accent is a sign of its own here, and the word goes on after it.
-				else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-					gap = true;
-			}
-			string first = slug.ToString(0, Math.Min(slug.Length, MaxName)).TrimEnd('_'), free = first;
-			for (int n = 2; taken.Contains(free); n++)
-				free = first + "_" + n;
-			return free;
+			string name = card.ToLowerInvariant().Replace('-', '_');
+			return name[0] >= 'a' && name[0] <= 'z' ? name : "pawn_" + name;
 		}
 
 		/// <summary>Sanctum leaves out a macro with a longer one.</summary>
@@ -371,7 +353,5 @@ namespace SanctumBridge
 			string both = name + " (" + colony + ")";
 			return string.IsNullOrEmpty(colony) || both.Length > MaxLabel ? name : both;
 		}
-
-		public static bool IsMacro(string name) => name != null && Regex.IsMatch(name, "^pawn(_[a-z0-9]+)*$", RegexOptions.CultureInvariant);
 	}
 }
