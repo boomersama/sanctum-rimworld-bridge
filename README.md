@@ -92,7 +92,7 @@ Send the same pawn again to update its card, portrait and log. Anything you chan
 
 **Exported cards.** Sanctum puts the log in the file when you export a card. If you delete the card and import that file later on, the next update links it to the log in Sanctum's library again. Entries that you edited in the card stay, and what you deleted or switched off in there is gone or off in the library too. The game knows such a card by its name and the log in it.
 
-**Pictures.** The card gets a new portrait on every update. If you gave the card a picture of your own, that one stays, and the portrait goes in an image set named **RimWorld** on the card. You can switch to it in a chat with Sanctum's Alternate images plugin. If you take that set off the card, it doesn't come back.
+**Pictures.** The card gets a new portrait on every update. If you gave the card a picture of your own, that one stays, and the portrait goes in an image set named **RimWorld** on the card. You can switch to it in a chat with Sanctum's Alternate images plugin. If you take that set off the card, it doesn't come back. The plugin's page shows a small copy of the last portrait from the game beside each name, whatever picture the card has.
 
 Cards from earlier versions change to this format when you update them. The old description, personality and doubled fields go, unless you edited them or your own texts use them. If such a card has a context template of your own, its old description and personality stay, because only they tell the model about the pawn. Clear that template and update again to change to the new one.
 

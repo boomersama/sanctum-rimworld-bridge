@@ -108,6 +108,40 @@ namespace SanctumBridge
 			return new PawnPicture(width, height, pixels);
 		}
 
+		/// <summary>The same for a list: small, so that many fit in the plugin's storage. Works on any thread.</summary>
+		public PawnPicture Small()
+		{
+			const int smallWidth = 96, smallHeight = 144;
+			if (width <= smallWidth)
+				return this;
+			byte[] small = new byte[smallWidth * smallHeight * 4];
+			for (int y = 0; y < smallHeight; y++)
+				for (int x = 0; x < smallWidth; x++)
+				{
+					int fromX = x * width / smallWidth, toX = (x + 1) * width / smallWidth;
+					int fromY = y * height / smallHeight, toY = (y + 1) * height / smallHeight;
+					int r = 0, g = 0, b = 0, a = 0;
+					for (int sy = fromY; sy < toY; sy++)
+						for (int sx = fromX; sx < toX; sx++)
+						{
+							int i = (sy * width + sx) * 4, alpha = pixels[i + 3];
+							// What can't be seen has no say in the color.
+							r += pixels[i] * alpha;
+							g += pixels[i + 1] * alpha;
+							b += pixels[i + 2] * alpha;
+							a += alpha;
+						}
+					if (a == 0)
+						continue;
+					int o = (y * smallWidth + x) * 4;
+					small[o] = (byte)(r / a);
+					small[o + 1] = (byte)(g / a);
+					small[o + 2] = (byte)(b / a);
+					small[o + 3] = (byte)(a / ((toX - fromX) * (toY - fromY)));
+				}
+			return new PawnPicture(smallWidth, smallHeight, small);
+		}
+
 		private static byte Straight(byte value, byte alpha) =>
 			alpha == 255 ? value : (byte)Math.Min(255, value * 255 / alpha);
 
