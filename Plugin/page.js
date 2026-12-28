@@ -8,6 +8,7 @@
 //                       macro   what their prompt is called, without the braces
 //   picture:macros    { [macro]: { label, text } }: prompts for pictures. Sanctum offers these in
 //                     Illustrate and Studio, so the key is Sanctum's
+//   portrait:<card>   the portrait from the game, small: a PNG in base64
 //   page:sort         { by, desc }: how this page orders them
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
 // Names come from the game and its mods, so they only ever go in as text (h and fill do that).
@@ -83,6 +84,7 @@ async function unlink(e, pawn, name) {
 			if (prompt) await undo.storage.set('picture:macros', others);
 			for (const card of [...texts([gone.card, gone.was]), ...texts(gone.copies)])
 				await undo.storage.set(`marks:${card}`, null);
+			if (typeof gone.card === 'string') await undo.storage.set(`portrait:${gone.card}`, null);
 		}
 	});
 	await look();
@@ -128,6 +130,35 @@ async function copy(text, what) {
 function promptOf({ macro }) {
 	const text = Object.hasOwn(macros, macro ?? '') && macros[macro]?.text;
 	return typeof text === 'string' && text ? { macro: `{{${macro}}}`, text } : null;
+}
+
+/** { at, src } by card: read once, and again after an update from the game. */
+const portraits = new Map();
+let reading = Promise.resolve();
+
+/** The portrait from the game, or a letter until there is one. The name is right beside it. */
+function portraitOf(name, { card, at }) {
+	const had = portraits.get(card);
+	const box = h(
+		'div',
+		{ class: 'portrait', 'aria-hidden': 'true', dataset: { card } },
+		had?.src ? h('img', { src: had.src, alt: '' }) : [...name.trim()][0]?.toUpperCase()
+	);
+	if (typeof card !== 'string' || (had && had.at === at)) return box;
+	portraits.set(card, { ...had, at });
+	// One after the other: there can be hundreds.
+	reading = reading.then(() => readPortrait(card, at)).catch(() => portraits.delete(card));
+	return box;
+}
+
+async function readPortrait(card, at) {
+	const png = await storage.get(`portrait:${card}`);
+	if (typeof png !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(png)) return;
+	const src = `data:image/png;base64,${png}`;
+	portraits.set(card, { at, src });
+	// The list can have been drawn again meanwhile.
+	for (const box of document.querySelectorAll('.portrait'))
+		if (box.dataset.card === card) fill(box, h('img', { src, alt: '' }));
 }
 
 /** What can be copied, for the menu and for the buttons. */
@@ -249,6 +280,7 @@ function person([pawn, about]) {
 		h(
 			'div',
 			{ class: 'top' },
+			portraitOf(name, about),
 			h(
 				'div',
 				{ class: 'who' },

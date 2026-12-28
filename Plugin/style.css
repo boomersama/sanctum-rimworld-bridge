@@ -84,6 +84,24 @@
 	gap: var(--s-3);
 	padding: var(--s-2) var(--s-3);
 }
+/* The portrait is a cut-out on a clear background: 2:3, like the card. */
+.portrait {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 48px;
+	height: 72px;
+	border-radius: 2px;
+	background: var(--surface-2);
+	color: var(--dim);
+	font-size: var(--fs-md);
+	font-weight: 600;
+}
+.portrait img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
 .who {
 	flex: 1;
 	min-width: 0;

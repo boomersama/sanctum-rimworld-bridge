@@ -70,6 +70,8 @@ namespace SanctumBridge
 
 		/// <summary>The portrait as a PNG, or null.</summary>
 		public byte[] Picture { get; set; }
+		/// <summary>The same, small, for the plugin's page. Not on the card. Null without a portrait.</summary>
+		public byte[] SmallPicture { get; set; }
 		/// <summary>What the prompt for a picture is made of. Not on the card. Null when a mod broke it.</summary>
 		public PictureTags Looks { get; set; }
 		/// <summary>What the game calls the pawn. The card has the full name.</summary>

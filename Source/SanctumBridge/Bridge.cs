@@ -48,11 +48,12 @@ namespace SanctumBridge
 	///
 	/// The plugin in Sanctum remembers which cards belong to which pawn ("sent"), and what was sent
 	/// to a card ("marks:" and its id, see <see cref="CardHistory"/>). Sanctum offers what is under "picture:macros"
-	/// while a prompt for a picture is typed. Works on any thread.
+	/// while a prompt for a picture is typed. The plugin's page shows the small portraits ("portrait:" and the
+	/// id of the first card). Works on any thread.
 	/// </summary>
 	internal class Bridge
 	{
-		private const string Links = "sent", Marks = "marks:", Macros = "picture:macros";
+		private const string Links = "sent", Marks = "marks:", Macros = "picture:macros", Portraits = "portrait:";
 
 		private readonly SanctumClient sanctum;
 		private readonly CardParts parts;
@@ -133,6 +134,7 @@ namespace SanctumBridge
 			links = await Known(sanctum);
 			stored = links[source] as JsonObject;
 			link = stored?.DeepClone() as JsonObject ?? new JsonObject();
+			string before = Id("card");
 			List<Target> cards = existing == Existing.New ? new List<Target>() : await Find(existing == Existing.Ask);
 			if (cards.Count > 0 && existing == Existing.Ask)
 				return new Sent
@@ -154,9 +156,13 @@ namespace SanctumBridge
 			link["colony"] = CardText.Label(colony);
 			link["at"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 			await ShareTags(sent);
+			await SharePortrait(before);
 			await Remember();
 			if (unlinked)
+			{
 				await sanctum.Store(Macros, await TagsWithout(Text("macro")));
+				await sanctum.Store(Portraits + Id("card"), null);
+			}
 			if (unlinked)
 				foreach (string id in cards.Select(c => c.Id).Append(Id("was")).Where(id => id != null))
 					await sanctum.Store(Marks + id, null);
@@ -202,6 +208,29 @@ namespace SanctumBridge
 			if (macro != null)
 				macros.Remove(macro);
 			return macros;
+		}
+
+		// ---------- the portrait on the plugin's page ----------
+
+		/// <summary>A plugin has 10 MB, and the links and marks need room in it. Anyone after these has none.</summary>
+		private const int MaxPortraits = 200, MaxPortraitBytes = 24 * 1024;
+
+		/// <param name="before">The card the pawn had, which has another one now if it was deleted.</param>
+		private async Task SharePortrait(string before)
+		{
+			string card = Id("card");
+			if (before != null && before != card)
+				await sanctum.Store(Portraits + before, null);
+			if (!(parts.SmallPicture is { } png) || png.Length > MaxPortraitBytes || links.Count > MaxPortraits)
+				return;
+			try
+			{
+				await sanctum.Store(Portraits + card, Convert.ToBase64String(png));
+			}
+			catch (SanctumException e) when (e.Problem == Problem.Refused)
+			{
+				// The storage is full. The card is what counts.
+			}
 		}
 
 		// ---------- the pawn's cards ----------

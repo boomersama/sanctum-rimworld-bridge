@@ -19,6 +19,7 @@ namespace SanctumBridge
 			PawnCard card = new PawnCard(pawn);
 			PawnPicture picture = PawnPicture.Take(pawn);
 			card.Parts.Picture = await Task.Run(() => picture?.ToPng());
+			card.Parts.SmallPicture = await Task.Run(() => picture?.Small().ToPng());
 			await Send(card, Existing.Ask);
 		});
 

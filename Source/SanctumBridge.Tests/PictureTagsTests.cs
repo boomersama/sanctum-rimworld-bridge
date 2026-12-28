@@ -313,5 +313,63 @@ namespace SanctumBridge.Tests
 			await Send(sanctum, changed, "rw-2", Existing.Update);
 			Assert.Empty(Macros(sanctum));
 		}
+
+		// ---------- the portrait on the plugin's page ----------
+
+		private static string[] Portraits(FakeSanctum sanctum) =>
+			sanctum.Storage.Where(s => s.Value != null).Select(s => s.Key).Where(k => k.StartsWith("portrait:")).OrderBy(k => k).ToArray();
+
+		private static CardParts WithPortrait(string name, params byte[] png)
+		{
+			CardParts parts = Pawn(name);
+			parts.SmallPicture = png;
+			return parts;
+		}
+
+		[Fact]
+		public async Task ThePageGetsTheLastPortrait()
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			await Send(sanctum, WithPortrait("Vera", 1, 2, 3), "rw-1");
+			await Send(sanctum, WithPortrait("Other", 9), "rw-2");
+			Assert.Equal("AQID", (string)sanctum.Storage["portrait:card-0"]);
+			await Send(sanctum, WithPortrait("Vera", 4), "rw-1", Existing.Update);
+			Assert.Equal("BA==", (string)sanctum.Storage["portrait:card-0"]);
+			// None this time, or one that is too large: the last one stays.
+			await Send(sanctum, Pawn("Vera"), "rw-1", Existing.Update);
+			await Send(sanctum, WithPortrait("Vera", new byte[30000]), "rw-1", Existing.Update);
+			Assert.Equal("BA==", (string)sanctum.Storage["portrait:card-0"]);
+			// A new card has its own.
+			await Send(sanctum, WithPortrait("Vera", 5), "rw-1", Existing.New);
+			Assert.Equal(new[] { "portrait:card-1", "portrait:card-2" }, Portraits(sanctum));
+		}
+
+		[Fact]
+		public async Task AFullStorageCostsOnlyThePortrait()
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			sanctum.Meanwhile = body =>
+			{
+				if (body.Contains("storage.set") && body.Contains("portrait:"))
+					sanctum.FailAt = 0;
+			};
+			await Send(sanctum, WithPortrait("Vera", 1), "rw-1");
+			Assert.Empty(Portraits(sanctum));
+			Assert.Equal("card-0", (string)sanctum.Storage["sent"]["rw-1"]["card"]);
+		}
+
+		[Fact]
+		public async Task UnlinkedMeanwhileLeavesNoPortrait()
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			await Send(sanctum, WithPortrait("Vera", 1), "rw-1");
+			sanctum.Meanwhile = body =>
+			{
+				if (body.Contains("storage.set") && body.Contains("portrait:"))
+					((JsonObject)sanctum.Storage["sent"]).Remove("rw-1");
+			};
+			await Send(sanctum, WithPortrait("Vera", 2), "rw-1", Existing.Update);
+			Assert.Empty(Portraits(sanctum));
+		}
 	}
 }
