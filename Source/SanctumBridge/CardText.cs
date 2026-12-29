@@ -67,7 +67,7 @@ namespace SanctumBridge
 				else if (leaveOut?.Invoke(item) == true)
 					continue;
 				else if (title != null)
-					items.Add(item);
+					items.Add(Loose.Replace(item, ""));
 				else
 					prose.Add(Sentence(line));
 			}
@@ -79,6 +79,9 @@ namespace SanctumBridge
 
 		/// <summary>With something at its end.</summary>
 		public static string Sentence(string line) => Ends.IsMatch(line) ? line : line + ".";
+
+		/// <summary>The end of a sentence that goes into a list.</summary>
+		private static readonly Regex Loose = new Regex(@"(?<![.])[.]$", RegexOptions.CultureInvariant);
 
 		private static readonly Regex Ends = new Regex(@"[.!?…。！？][""'”’)]?$", RegexOptions.CultureInvariant);
 	}

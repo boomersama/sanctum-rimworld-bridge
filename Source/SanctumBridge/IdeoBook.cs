@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace SanctumBridge
 {
-	/// <summary>One thing an ideoligion believes: a meme, a precept, or what it is.</summary>
+	/// <summary>One line about an ideoligion: a precept, a role, a relic, or its name.</summary>
 	internal class Belief
 	{
 		/// <summary>The same for as long as the ideoligion has it. Has no spaces.</summary>
@@ -28,7 +28,7 @@ namespace SanctumBridge
 		/// <summary>What the lorebook is.</summary>
 		public string About;
 		public bool Fluid;
-		public int Memes, Precepts;
+		public int Precepts;
 		/// <summary>In the game's order.</summary>
 		public List<Belief> All = new List<Belief>();
 		/// <summary>Everyone who believes in it, by <see cref="PawnCard.Source"/>.</summary>
@@ -36,7 +36,7 @@ namespace SanctumBridge
 	}
 
 	/// <summary>
-	/// An ideoligion as a lorebook in Sanctum, an entry for each meme and precept, in the game's order.
+	/// An ideoligion as a lorebook in Sanctum, an entry for each of its <see cref="Belief"/>s, in their order.
 	/// All of them are always in the chat, and always fit. The order numbers are lower than those of
 	/// any <see cref="LogBook"/>: first what someone believes, then what happened.
 	///

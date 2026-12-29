@@ -35,6 +35,8 @@ namespace SanctumBridge.Tests
 				"Effects: Pain x50%, Move speed +0.2", "Noble: Revolver, Knife" },
 				CardText.Sections(Tip, line => line == "Immune to" || line.StartsWith("Complexity:") || line.StartsWith("Metabolism:")));
 			Assert.Empty(CardText.Sections(null));
+			Assert.Equal(new[] { "Effects: Never fights, Never breaks..., Never flees" },
+				CardText.Sections("Effects:\n - Never fights.\n - Never breaks...\n - Never flees."));
 			Assert.Equal(new[] { "Effects: b" }, CardText.Sections("Effects:\n - {{a}}\n - b", line => line == "a"));
 		}
 

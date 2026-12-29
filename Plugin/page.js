@@ -7,7 +7,7 @@
 //                       book    id of the lorebook
 //                       log     { count, latest: [title] }, or null: the book was deleted in Sanctum
 //                       macro   what their prompt is called, without the braces
-//   ideos             { [ideoligion]: { book, slot, name, memes, precepts, fluid, gone, at } }: those
+//   ideos             { [ideoligion]: { book, slot, name, precepts, fluid, gone, at } }: those
 //                     exported in the game. The mod keeps them up to date while they are in here
 //                       gone    the lorebook was deleted in Sanctum
 //   picture:macros    { [macro]: { label, text, game, minor } }: prompts for pictures. Sanctum offers
@@ -498,7 +498,6 @@ function ideoligion([id, about]) {
 		{ label: 'Unlink', danger: true, run: (e) => unlinkIdeo(e, id, name) }
 	];
 	const what = [
-		Number.isFinite(about.memes) && count(about.memes, 'meme'),
 		Number.isFinite(about.precepts) && count(about.precepts, 'precept'),
 		about.fluid === true && 'fluid'
 	].filter(Boolean);
