@@ -162,9 +162,8 @@ namespace SanctumBridge
 					return building.ThingDef.description ?? building.Description;
 				case Precept_Ritual ritual:
 					string tip = ritual.TipMainPart();
-					// First comes a warning, for as long as it was held a short time ago.
-					int warning = ritual.RepeatPenaltyActive ? tip.IndexOf("</color>", StringComparison.Ordinal) : -1;
-					return warning < 0 ? tip : tip.Substring(warning + "</color>".Length);
+					// While it was held a short time ago, the first line is a warning that changes with the day.
+					return ritual.RepeatPenaltyActive ? tip.Substring(tip.IndexOf('\n') + 1) : tip;
 				default:
 					return precept.GetTip();
 			}
