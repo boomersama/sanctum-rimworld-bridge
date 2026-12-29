@@ -16,7 +16,7 @@ namespace SanctumBridge.Tests
 		private static Beliefs Ideo(params string[] ids) => new Beliefs
 		{
 			Source = "rw-ideo", Name = "Rustism", Title = "Rustism: ideoligion", About = "What it believes", Fluid = true,
-			Memes = 1, Precepts = ids.Length, Believers = new HashSet<string> { "rw-1" },
+			Precepts = ids.Length, Believers = new HashSet<string> { "rw-1" },
 			All = ids.Select(id => new Belief { Id = id, Title = id + " (precept)", Text = "About " + id }).ToList()
 		};
 
@@ -53,7 +53,7 @@ namespace SanctumBridge.Tests
 				&& (bool)e["extensions"]["ignore_budget"]));
 			Assert.Equal(new[] { 1, 2, 3 }, Entries(Book).Select(e => (int)e["insertion_order"]));
 			Assert.Equal("About b", (string)Entry(Book, "b")["content"]);
-			Assert.Equal((true, 1, 3), ((bool)About["fluid"], (int)About["memes"], (int)About["precepts"]));
+			Assert.Equal((true, 3), ((bool)About["fluid"], (int)About["precepts"]));
 			Beliefs other = Ideo("x");
 			other.Source = "rw-other";
 			await Export(other);

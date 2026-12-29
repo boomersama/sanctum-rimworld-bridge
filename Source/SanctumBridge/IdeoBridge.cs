@@ -23,7 +23,7 @@ namespace SanctumBridge
 	/// </summary>
 	internal static class IdeoBridge
 	{
-		/// <summary>Where the plugin keeps them: { [source]: { book, slot, name, memes, precepts, fluid, gone, at } }.</summary>
+		/// <summary>Where the plugin keeps them: { [source]: { book, slot, name, precepts, fluid, gone, at } }.</summary>
 		public const string Ideos = "ideos";
 
 		/// <summary>Which ideoligions are in Sanctum, by <see cref="Beliefs.Source"/>. Not those whose lorebook was deleted.</summary>
@@ -65,7 +65,8 @@ namespace SanctumBridge
 			{
 				now["book"] = id;
 				now["name"] = CardText.Label(beliefs.Name);
-				now["memes"] = beliefs.Memes;
+				// How many there were, from before 0.14.
+				now.Remove("memes");
 				now["precepts"] = beliefs.Precepts;
 				now["fluid"] = beliefs.Fluid;
 				now["at"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

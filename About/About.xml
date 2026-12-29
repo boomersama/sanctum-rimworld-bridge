@@ -9,9 +9,9 @@ Open a pawn's Bio tab and click the card button at the top right. Sanctum gets t
 
 What the Log tab says about a pawn becomes a lorebook in Sanctum, with an entry for each interaction and battle, in the order they happened. The mod remembers this in your save for much longer than the game does. When two people from the same save talk, their logs become one story. That is for people of any age, also with what other mods add to the log. Only romance and sex go along just between people who are 18 or older. You can turn all of this off in the mod settings.
 
-Export an ideoligion with the button on its tab, and Sanctum gets a lorebook with every meme and precept and what it means, linked to the cards of its believers. After that the mod keeps it up to date by itself, also when a fluid ideoligion is reformed.
+Export an ideoligion with the button on its tab, and Sanctum gets a lorebook with its precepts, roles, relics and preferences, linked to the cards of its believers. After that the mod keeps it up to date by itself, also when a fluid ideoligion is reformed.
 
-Everyone also gets a prompt for pictures in Danbooru tags, from their genes, hair, tattoos, scars, implants and build, without clothes. In Sanctum's Illustrate and Studio it is a macro of their own, named after the card's file, such as {{vera_279342}}. For anyone under 18 it leaves out the body and always says that they are fully clothed.
+Everyone also gets a prompt for pictures in Danbooru tags, from their genes, hair, tattoos, scars, implants and build, without clothes. In Sanctum's Illustrate and Studio it is a macro of their own, named after the card's file, such as {{vera_279342}}. For anyone under 18 it leaves out the body and says that they are fully clothed. You can edit every prompt on the plugin's page.
 
 Setup: Sanctum needs the RimWorld plugin. In Sanctum, open Plugins, paste https://github.com/boomersama/sanctum-rimworld-bridge, choose Install from git and turn it on. Options > Mod settings > [BL] Sanctum Bridge has a connection test.
 

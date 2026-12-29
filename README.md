@@ -80,7 +80,18 @@ Don't want any of this? Turn off **Send what happens to people too** in the mod'
 
 ### Ideoligions
 
-Open the **Ideoligions** tab in the game, choose one, and click **Export** left of **Save**. Sanctum gets a lorebook with what it is (name, followers, culture, deities), its description, its structure, and an entry for every meme and every precept, in the order of the game. Each has what the game's tooltip says: what it means, and what it does to mood and opinions. Rituals, roles, relics, venerated animals and the like are entries too.
+Open the **Ideoligions** tab in the game, choose one, and click **Export** left of **Save**. Sanctum gets a lorebook with one short line per entry, without descriptions:
+
+- its name
+- each precept and the option chosen, such as "Cannibalism: Abhorrent"
+- roles and specialists
+- relics
+- noble and despised weapons
+- desired apparel
+- preferred xenotypes
+- venerated animals
+
+Who has a role has it in the field `ideoligion_role` on their own card.
 
 - Every entry is constant, and doesn't count for the book's budget. So all of it is in every chat with someone who has the book, and takes its part of the context. Switch off what you don't need, and it stays off.
 - The book is linked to the cards and personas of everyone who believes in it, now and when you send them later. A convert gets the other book with their next update, if you exported that one. If you take a book off a card, it doesn't come back.
@@ -106,7 +117,7 @@ Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with co
 
 There are no clothes in it, and nothing about genitals or being nude. All tags are from the list of the Anima model, apart from the two below.
 
-For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it always has `fully clothed` and `safe`. No setting changes this, and such a prompt can't be edited. If you edited one before the game or the card said that someone is under 18, the next update replaces it.
+For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the game's prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it has `fully clothed` and `safe`. You can edit it like any other. If you edited one before the game or the card said that someone is under 18, the next update replaces it with the game's.
 
 The macros need a Sanctum from 28 December 2026 or later. An older one has the prompts on the plugin's page only.
 
@@ -145,7 +156,7 @@ If **Characters** is already open in Sanctum, reload it to see new and updated c
 - The mod only talks to `127.0.0.1`, uses no proxy and follows no redirects. It sends something only when you click a button, and to test the connection when you press **Test connection**. The one exception is an ideoligion that you exported, which it keeps in sync. For that it asks Sanctum which ones it has when you load a game, once a day in the game and after a reform.
 - The mod uses the same local address as Sanctum's own pages, which Sanctum opens to programs on your computer. There is no extra way in, and nothing changes for other devices and websites.
 - Turn the plugin off, and the mod sends nothing.
-- The plugin's only permission is a place in Sanctum's menu. It keeps a list of who was sent (name, colony, time, cards, lorebook and the titles of their last 5 log entries) and hashes of what was sent for each part of their card, to tell your edits from the game's. For an exported ideoligion it has the name, the lorebook, how many memes and precepts there are, and when it was last sent.
+- The plugin's only permission is a place in Sanctum's menu. It keeps a list of who was sent (name, colony, time, cards, lorebook and the titles of their last 5 log entries) and hashes of what was sent for each part of their card, to tell your edits from the game's. For an exported ideoligion it has the name, the lorebook, how many precepts there are, and when it was last sent.
 - The card itself has the number of its last update, the id of its lorebook, and a random id that it shares with a persona made from it. An entry in a lorebook that is for adults only has a hash for each person in it. A card that you export brings its lorebook along, as Sanctum does with every linked lorebook. Take the lorebook off the card first if the log is not for others.
 - Text from the game can't run as a macro or a template in Sanctum: curly braces are left out. The `{{char}}` in the relationships comes from the mod. The card's context template, and the condition around what is about sex, are always the same and have nothing from the game in them.
 - A pawn, and each event in a log, is recognized by a hash. World seeds and save names are not sent. The colony's name and the in-game date are.

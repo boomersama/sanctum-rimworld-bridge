@@ -272,7 +272,7 @@ namespace SanctumBridge
 				Text("ideoligion", pawn.Ideo.name);
 				Precept_Role role = pawn.Ideo.GetRole(pawn);
 				if (role != null)
-					Text("ideoligion_role", role.LabelForPawn(pawn).CapitalizeFirst());
+					Text("ideoligion_role", PawnIdeo.Also(role.LabelForPawn(pawn).CapitalizeFirst(), role.def.label));
 				Text("ideoligion_certainty", pawn.ideo.Certainty.ToStringPercent());
 			}
 			if (pawn.royalty != null)

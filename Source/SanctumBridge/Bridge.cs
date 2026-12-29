@@ -212,38 +212,38 @@ namespace SanctumBridge
 					sent.Macro = macro;
 				link["macro"] = macro;
 				bool minor = parts.Minor || minors.Contains(source);
-				string game = parts.Looks.Text(!minor), text = Edited(was);
+				string game = parts.Looks.Text(!minor);
 				macros[macro] = new JsonObject
 				{
 					["label"] = PictureTags.LabelFor(CardText.Label(parts.ShortName), CardText.Label(colony)),
-					["text"] = minor || text == null ? game : text,
+					["text"] = Edited(was, minor) ?? game,
 					["game"] = game,
 					["minor"] = minor
 				};
 			}
 			// A mod broke it. What the player wrote doesn't need the game.
-			else if (macro == before && !parts.Minor && !minors.Contains(source) && Edited(was) != null)
+			else if (macro == before && Edited(was, parts.Minor || minors.Contains(source)) != null)
 				macros[macro] = was.DeepClone();
 			if (!JsonNode.DeepEquals(macros, await TagsWithout(null)))
 				await sanctum.Store(Macros, macros);
 		}
 
 		/// <summary>
-		/// A prompt as the player wrote it on the plugin's page, or null. That one stays. But nobody
-		/// writes one for someone under 18, and what was written before their age was known goes.
+		/// A prompt as the player wrote it on the plugin's page, or null. That one stays as it
+		/// is, whoever it's for. Only what was written for an adult goes when they turn out to be under 18.
 		/// </summary>
-		private static string Edited(JsonObject prompt)
+		private static string Edited(JsonObject prompt, bool minor)
 		{
 			string text = CardParts.TextOf(prompt?["text"]), game = CardParts.TextOf(prompt?["game"]);
 			return game == null || text == game || string.IsNullOrWhiteSpace(text)
-				|| !(prompt["minor"] is JsonValue minor && minor.TryGetValue(out bool under) && !under) ? null : text;
+				|| !(prompt["minor"] is JsonValue value && value.TryGetValue(out bool under)) || minor && !under ? null : text;
 		}
 
-		/// <summary>The prompt of someone who turns out to be under 18: only what the game says, without the tags for adults.</summary>
+		/// <summary>The prompt of someone who turns out to be under 18: what the game says, without the tags for adults.</summary>
 		private static void Protect(JsonObject prompt)
 		{
 			string game = PictureTags.ForMinor(CardParts.TextOf(prompt["game"]) ?? CardParts.TextOf(prompt["text"]));
-			prompt["text"] = game;
+			prompt["text"] = Edited(prompt, true) ?? game;
 			prompt["game"] = game;
 			prompt["minor"] = true;
 		}

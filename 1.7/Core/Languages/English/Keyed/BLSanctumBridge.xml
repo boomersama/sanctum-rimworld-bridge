@@ -21,7 +21,7 @@
 
 	<!-- An ideoligion as a lorebook. {0} of Exported and Synced: its name -->
 	<BLSanctumBridge.Ideo.Export>Export</BLSanctumBridge.Ideo.Export>
-	<BLSanctumBridge.Ideo.ExportTip>Send this ideoligion to Sanctum as a lorebook, with an entry for every meme and precept and what it means.\n\nAfter that it is kept up to date by itself, also when a fluid ideoligion is reformed. What you change in Sanctum stays.</BLSanctumBridge.Ideo.ExportTip>
+	<BLSanctumBridge.Ideo.ExportTip>Send this ideoligion to Sanctum as a lorebook, with an entry for each precept, role, relic, and preferred weapon, apparel, xenotype and animal.\n\nAfter that it is kept up to date by itself, also when a fluid ideoligion is reformed. What you change in Sanctum stays.</BLSanctumBridge.Ideo.ExportTip>
 	<BLSanctumBridge.Ideo.Exported>{0} is a lorebook in Sanctum now, with {1} entries.</BLSanctumBridge.Ideo.Exported>
 	<BLSanctumBridge.Ideo.Updated>Updated {0} in Sanctum: {1} new, {2} changed, {3} gone.</BLSanctumBridge.Ideo.Updated>
 	<BLSanctumBridge.Ideo.Same>{0} is up to date in Sanctum.</BLSanctumBridge.Ideo.Same>
@@ -29,25 +29,16 @@
 	<BLSanctumBridge.Ideo.Cards>{0} cards of its believers use it.</BLSanctumBridge.Ideo.Cards>
 	<BLSanctumBridge.Ideo.Failed>Could not send the ideoligion to Sanctum. The log has the details.</BLSanctumBridge.Ideo.Failed>
 	<BLSanctumBridge.Ideo.Book>{0}: ideoligion</BLSanctumBridge.Ideo.Book>
-	<BLSanctumBridge.Ideo.About>What an ideoligion in RimWorld believes: every meme and precept, in the order of the game. [BL] Sanctum Bridge keeps it up to date.</BLSanctumBridge.Ideo.About>
-	<!-- What an entry is called. {0}: "Cannibalism: Abhorrent", {1}: one of the words below -->
-	<BLSanctumBridge.Ideo.Named>{0} ({1})</BLSanctumBridge.Ideo.Named>
-	<BLSanctumBridge.Ideo.Ideoligion>ideoligion</BLSanctumBridge.Ideo.Ideoligion>
-	<BLSanctumBridge.Ideo.Description>description</BLSanctumBridge.Ideo.Description>
-	<BLSanctumBridge.Ideo.Structure>structure</BLSanctumBridge.Ideo.Structure>
-	<BLSanctumBridge.Ideo.Meme>meme</BLSanctumBridge.Ideo.Meme>
-	<BLSanctumBridge.Ideo.Precept>precept</BLSanctumBridge.Ideo.Precept>
-	<BLSanctumBridge.Ideo.Role>role</BLSanctumBridge.Ideo.Role>
-	<BLSanctumBridge.Ideo.Ritual>ritual</BLSanctumBridge.Ideo.Ritual>
-	<BLSanctumBridge.Ideo.Building>building</BLSanctumBridge.Ideo.Building>
-	<BLSanctumBridge.Ideo.Relic>relic</BLSanctumBridge.Ideo.Relic>
-	<BLSanctumBridge.Ideo.Weapons>weapons</BLSanctumBridge.Ideo.Weapons>
-	<BLSanctumBridge.Ideo.Animal>venerated animal</BLSanctumBridge.Ideo.Animal>
-	<BLSanctumBridge.Ideo.Xenotype>preferred xenotype</BLSanctumBridge.Ideo.Xenotype>
-	<BLSanctumBridge.Ideo.Apparel>apparel</BLSanctumBridge.Ideo.Apparel>
-	<BLSanctumBridge.Ideo.Members>Followers: {0}</BLSanctumBridge.Ideo.Members>
-	<BLSanctumBridge.Ideo.Culture>Culture: {0}</BLSanctumBridge.Ideo.Culture>
-	<BLSanctumBridge.Ideo.Deities>Deities: {0}</BLSanctumBridge.Ideo.Deities>
+	<BLSanctumBridge.Ideo.About>An ideoligion in RimWorld: its precepts, roles, relics and preferences. [BL] Sanctum Bridge keeps it up to date.</BLSanctumBridge.Ideo.About>
+	<!-- The entries. {0}: "Cannibalism: Abhorrent", "Cyber Curate (leader)", "Headwrap (female: desired)" and so on -->
+	<BLSanctumBridge.Ideo.Name>Ideoligion: {0}</BLSanctumBridge.Ideo.Name>
+	<BLSanctumBridge.Ideo.Precept>{0}</BLSanctumBridge.Ideo.Precept>
+	<BLSanctumBridge.Ideo.Role>Role: {0}</BLSanctumBridge.Ideo.Role>
+	<BLSanctumBridge.Ideo.Relic>Relic: {0}</BLSanctumBridge.Ideo.Relic>
+	<BLSanctumBridge.Ideo.Weapons>Weapon preferences: {0}</BLSanctumBridge.Ideo.Weapons>
+	<BLSanctumBridge.Ideo.Apparel>Desired apparel: {0}</BLSanctumBridge.Ideo.Apparel>
+	<BLSanctumBridge.Ideo.Xenotype>Preferred xenotype: {0}</BLSanctumBridge.Ideo.Xenotype>
+	<BLSanctumBridge.Ideo.Animal>Venerated animal: {0}</BLSanctumBridge.Ideo.Animal>
 
 	<!-- What can go wrong. {0}: the port, or what Sanctum said -->
 	<BLSanctumBridge.Problem.NoPlugin>Sanctum doesn't have the RimWorld plugin yet. Install it in Sanctum, under Plugins.</BLSanctumBridge.Problem.NoPlugin>
