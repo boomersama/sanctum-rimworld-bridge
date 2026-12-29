@@ -2,6 +2,7 @@
 //   sent              { [pawn]: { card, kind, id, copies, was, book, log, macro, name, colony, at } }
 //                       kind    "characters" (also when it's missing) or "personas"
 //                       copies  ids of cards made from it, of the other kind
+//                       id      random, and on their cards too (data.extensions.sanctum_bridge.id)
 //                       was     id of the card that was deleted while its copies went on
 //                       book    id of the lorebook
 //                       log     { count, latest: [title] }, or null: the book was deleted in Sanctum
@@ -16,10 +17,15 @@
 import * as shared from '/ext-ui.js';
 
 const { $, h, fill, count, deleteIt, errorText, holdMenu, icon, menu, statusLine } = shared;
-const { storage, ui } = window.sanctum;
+const { cards, storage, ui } = window.sanctum;
 /** Sanctum has the filter in its own bar. One from before it could: the box on this page. */
 const inBar = !!shared.bar && !!ui.page;
 const EVERY = 5000;
+/** Where the mod writes its id on a card. */
+const MARK = 'sanctum_bridge';
+const isMark = (id) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
+/** How many of them Sanctum looks up at once. */
+const MARKS = 2000;
 /** From this many people on, there is a box to find them. */
 const MANY = 8;
 
@@ -44,6 +50,8 @@ const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 let shown;
 let sent = {};
 let macros = {};
+/** The cards in Sanctum by the id on them. The game only tells of a copy with its next update. */
+let marked = {};
 /** Whose latest events are open, and whose prompt. */
 const open = new Set();
 const openPrompts = new Set();
@@ -90,6 +98,26 @@ async function unlink(e, pawn, name) {
 	await look();
 }
 
+/** A persona from the character, or the other way around. Updates from the game go to both. */
+async function copyCard(pawn, name) {
+	if (!cards?.copy) return say('Update Sanctum first. This one can’t copy cards from here yet.', true);
+	const { id } = sent[pawn];
+	if (!isMark(id)) return say(`Update ${short(name)} from the game first.`, true);
+	try {
+		const made = await cards.copy(MARK, id, only(sent[pawn]));
+		const now = await read();
+		// So the game knows it by more than its name.
+		if (now[pawn]?.id === id) {
+			const ids = [...new Set([...texts(now[pawn].copies), made.id])];
+			await storage.set('sent', { ...now, [pawn]: { ...now[pawn], copies: ids } });
+		}
+		void ui.notify(`${short(name)} is a ${made.kind === 'personas' ? 'persona' : 'character'} too`);
+	} catch (e) {
+		say(errorText(e), true);
+	}
+	await look();
+}
+
 async function newLog(pawn) {
 	const now = await read();
 	if (!now[pawn]) return;
@@ -113,7 +141,7 @@ function when(at) {
 	if (!Number.isFinite(at) || Math.abs(at) > 8.64e15) return null;
 	const time = h('time', { dataset: { at }, title: date.format(at) });
 	tell(time);
-	return [' · ', time];
+	return time;
 }
 
 async function copy(text, what) {
@@ -161,6 +189,37 @@ async function readPortrait(card, at) {
 		if (box.dataset.card === card) fill(box, h('img', { src, alt: '' }));
 }
 
+/**
+ * Someone's cards that are in Sanctum now: [{ kind, id, copied }]. A duplicate isn't one of theirs.
+ * Null when Sanctum can't say, or when they are all gone.
+ */
+function cardsOf({ id, card, copies }) {
+	const known = texts([card, ...texts(copies)]);
+	const all = Object.hasOwn(marked, id ?? '') ? marked[id] : [];
+	const theirs = all.filter((c) => c.copied || known.includes(c.id));
+	return theirs.length ? theirs : null;
+}
+
+/** 'both', 'characters' or 'personas'. */
+function kindOf(about) {
+	const kinds = new Set(cardsOf(about)?.map((c) => c.kind));
+	if (kinds.size) return kinds.size > 1 ? 'both' : [...kinds][0];
+	if (texts(about.copies).length) return 'both';
+	return about.kind === 'personas' ? 'personas' : 'characters';
+}
+
+/** The card to copy to the other kind: the one the game sent, when there is no other kind yet. */
+const only = (about) => (kindOf(about) === 'both' ? null : cardsOf(about)?.find((c) => !c.copied));
+
+/** "Copy to persona", as the card editor has it. Not when there is nothing left to copy. */
+function copyTo(pawn, name) {
+	const about = sent[pawn];
+	const kind = kindOf(about);
+	if (kind === 'both' || (cards?.copy && isMark(about.id) && !only(about))) return [];
+	const label = kind === 'personas' ? 'Copy to character' : 'Copy to persona';
+	return [{ label, run: () => copyCard(pawn, name) }, '-'];
+}
+
 /** What can be copied, for the menu and for the buttons. */
 const copies = ({ macro, text }) => [
 	fillsIn && { label: 'Copy macro', run: () => copy(macro, 'Macro') },
@@ -170,6 +229,7 @@ const copies = ({ macro, text }) => [
 /** What can be done with someone: a right-click on their row, holding it, or ⋯. */
 const actions = (pawn, name, prompt) => [
 	{ heading: name },
+	...copyTo(pawn, name),
 	...(prompt ? [...copies(prompt), '-'] : []),
 	{ label: 'Unlink', danger: true, run: (e) => unlink(e, pawn, name) }
 ];
@@ -269,11 +329,11 @@ function promptFold(pawn, prompt) {
 	);
 }
 
+const WHAT = { both: 'Character and persona', personas: 'Persona', characters: 'Character' };
+
 function person([pawn, about]) {
 	const name = String(about.name ?? '');
 	const prompt = promptOf(about);
-	const persona = about.kind === 'personas';
-	const both = texts(about.copies).length > 0;
 	const li = h(
 		'li',
 		null,
@@ -286,9 +346,9 @@ function person([pawn, about]) {
 				{ class: 'who' },
 				h('b', null, name),
 				h(
-					'span',
-					null,
-					both ? 'Character and persona' : persona ? 'Persona' : 'Character',
+					'div',
+					{ class: 'about' },
+					h('span', null, WHAT[kindOf(about)]),
 					when(about.at)
 				)
 			),
@@ -304,7 +364,7 @@ function person([pawn, about]) {
 const colonyOf = ([, p]) => String(p.colony || 'No colony');
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
 const nameOf = ([, p]) => String(p.name ?? '');
-const isKind = ([, p], kind) => texts(p.copies).length > 0 || (p.kind ?? 'characters') === kind;
+const isKind = ([, p], kind) => ['both', kind].includes(kindOf(p));
 
 function idOf(colony) {
 	if (!colonyIds.has(colony)) colonyIds.set(colony, `c${colonyIds.size + 1}`);
@@ -417,15 +477,26 @@ function nobody() {
 	return `${who}${colony ? ` in ${colony}` : ''}${words ? ` ${matches} “${words}”` : ''}.`;
 }
 
+async function findCards(people) {
+	if (!cards?.marked) return {};
+	const ids = [...new Set(Object.values(people).map((p) => p?.id).filter(isMark))];
+	const found = {};
+	for (let i = 0; i < ids.length; i += MARKS)
+		Object.assign(found, await cards.marked(MARK, ids.slice(i, i + MARKS)));
+	return found;
+}
+
 async function refresh() {
 	const [now, prompts] = await Promise.all([read(), read('picture:macros')]);
-	const text = JSON.stringify([now, prompts]);
+	const there = await findCards(now);
+	const text = JSON.stringify([now, prompts, there]);
 	if (text === shown) return;
 	// Until someone is there, the steps are what the page is for.
 	if (shown === undefined) $('setup').open = !Object.values(now).some(isObject);
 	shown = text;
 	sent = now;
 	macros = prompts;
+	marked = there;
 	draw();
 }
 
