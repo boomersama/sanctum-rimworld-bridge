@@ -17,7 +17,8 @@ Open a pawn's **Bio** tab and click the card button at the top right, next to Ba
 | The Social tab: who they know, how they are related, and what the two think of each other | `relationships` |
 | Skills, passions, work they can't do | `medicine_skill` and so on, `passions`, `incapable_of` |
 | Abilities, favorite color, unwavering loyalty | `abilities`, `favorite_color`, `unwaveringly_loyal` |
-| Xenotype (nothing for baseliners), genes (without those that only set a color or build, which the appearance has) | `xenotype`, `genes` |
+| Xenotype (nothing for baseliners), genes (without those that only set a color or build, which the appearance has), each with all the game says about it | `xenotype`, `genes` |
+| Genes that are about sex, such as `High libido`. Only for people who are 18 or older, both biologically and chronologically | `lovin_intimate_genes` |
 | `RimWorld`, the xenotype (`Human` for baseliners) and the gender | Tags |
 | The Records tab of the info card | `records_time`, `records_misc` |
 | With [RCP] Lovin': the lines of a pawn's Lovin' tab. Only for people who are 18 or older, both biologically and chronologically | `lovin_lovers` and so on |
@@ -30,6 +31,7 @@ Every field follows the same rules:
 - A field is text, or a number when it is only a number, such as a skill level.
 - Several names are on one line, with commas: `Violent, Hauling`.
 - Things that each have something to say get a line each, with a colon after the name: `Kind: Vera is an exceptionally kind person.`
+- A gene has its whole description and its effects on one line: `Deathless: Carriers of this gene never die of old age. Effects: ...`. What it costs to make isn't in it. The card of someone under 18 leaves out genes that are about love.
 - Everything starts with a capital letter: `Medicine: Burning passion`.
 - Records and Lovin' lines with a zero are left out.
 - Relationships are a table in Markdown, with the same people and in the same order as in the game:
@@ -45,7 +47,7 @@ Every field follows the same rules:
 
 ### What the model sees
 
-By itself, a chat in Sanctum only gives the model the description, personality and scenario. So the card brings a context template of its own, which lists its fields for the model once. A field that you use in one of those three texts isn't listed again, and a field that you add is listed too. In chats, Records, Lovin' and intimate health fields are left out until you put their macros in one of the texts.
+By itself, a chat in Sanctum only gives the model the description, personality and scenario. So the card brings a context template of its own, which lists its fields for the model once. A field that you use in one of those three texts isn't listed again, and a field that you add is listed too. In chats, Records, Lovin', intimate health and intimate genes fields are left out until you put their macros in one of the texts.
 
 You find the template in the card's editor, under **System overrides**, with a preview of the result. Change it as you like, or clear it to send only what you write.
 
@@ -53,7 +55,7 @@ You find the template in the card's editor, under **System overrides**, with a p
 - When a character that isn't a pawn speaks, Sanctum uses that one's template, so the model only gets the texts you wrote for the pawns. The same goes for all chats when Sanctum is set to ignore the templates of cards. Put what matters in the description then, with macros such as `{{char::traits}}`.
 - In a field that the template lists, only `{{char}}` and `{{user}}` work. Other macros work in the three texts.
 - A field titled `mood` isn't listed, because Sanctum's Emotions plugin makes one in chats. Use `{{char::mood}}` for it.
-- Drafting in Sanctum has its own list of what to send, with every field on it. Untick the Records, Lovin' and intimate health fields there if the draft shouldn't have them.
+- Drafting in Sanctum has its own list of what to send, with every field on it. Untick the Records, Lovin' and intimate fields there if the draft shouldn't have them.
 
 ### The log
 
@@ -76,9 +78,24 @@ All of this goes along for people of any age, also what mods add to the log. The
 
 Don't want any of this? Turn off **Send what happens to people too** in the mod's settings. Then the mod remembers and sends nothing new.
 
+### Ideoligions
+
+Open the **Ideoligions** tab in the game, choose one, and click **Export** left of **Save**. Sanctum gets a lorebook with what it is (name, followers, culture, deities), its description, its structure, and an entry for every meme and every precept, in the order of the game. Each has what the game's tooltip says: what it means, and what it does to mood and opinions. Rituals, roles, relics, venerated animals and the like are entries too.
+
+- Every entry is constant, and doesn't count for the book's budget. So all of it is in every chat with someone who has the book, and takes its part of the context. Switch off what you don't need, and it stays off.
+- The book is linked to the cards and personas of everyone who believes in it, now and when you send them later. A convert gets the other book with their next update, if you exported that one. If you take a book off a card, it doesn't come back.
+- From then on it stays in sync by itself: at once when a fluid ideoligion is reformed, and otherwise when you load a game and once a day. New precepts are added in their place, and those that are gone are taken out. Nothing is said when Sanctum is off, and the next time makes up for it.
+- An entry that you edited keeps your text. When the ideoligion drops that precept, the entry is switched off, and it is back on when the precept returns. An entry that you deleted stays away, until the precept was dropped and is taken up again.
+- Precepts about sex or nudity only come up in a chat of two whose cards both say 18 or older, with the same condition as in the log.
+- What someone believes comes before what happened: the order of these entries is lower than that of a log.
+
+The plugin's page lists them under **Ideoligions**. **Unlink** there stops the sync and leaves the book. If you delete the book, **Export** makes a new one.
+
 ### Prompts for pictures
 
 Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with commas, from A to Z. It is a macro of their own, named after the card's file: `vera-279342.png` gives `{{vera_279342}}`. So two pawns called Vera never share one, and it stays the same when the pawn's name changes. In Sanctum, type `{{` in the prompt of **Illustrate** or **Studio**, or in the style of Illustrate's pictures in chats, and choose someone by name. The tags go in when the picture is made, so the gallery shows the real prompt. The plugin's page shows everyone's macro and prompt, with buttons to copy them. The prompt is made anew with every update.
+
+**Edit** a prompt on the plugin's page to add clothes or anything else. Then it says **Edited**, the macro gives your text, and updates from the game leave it alone. **Use the game's** brings the game's prompt back, and has an Undo.
 
 - `1boy`, `1girl` or `1other`, by gender.
 - The colors of hair and skin, and eyes, ears, horns, tail, nose, fur, wings and the like from genes. A tail that was cut off isn't in it. Genes of other mods count when they show, going by their names: `Fox tail` gives `fox tail`. A hair gene that says green, moss or olive gives `green hair`, also where the color itself is closer to blonde.
@@ -89,7 +106,7 @@ Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with co
 
 There are no clothes in it, and nothing about genitals or being nude. All tags are from the list of the Anima model, apart from the two below.
 
-For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it always has `fully clothed` and `safe`. No setting changes this.
+For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it always has `fully clothed` and `safe`. No setting changes this, and such a prompt can't be edited. If you edited one before the game or the card said that someone is under 18, the next update replaces it.
 
 The macros need a Sanctum from 28 December 2026 or later. An older one has the prompts on the plugin's page only.
 
@@ -107,7 +124,7 @@ Send the same pawn again to update its card, portrait and log. Anything you chan
 
 Cards from earlier versions change to this format when you update them. The old description, personality and doubled fields go, unless you edited them or your own texts use them. If such a card has a context template of your own, its old description and personality stay, because only they tell the model about the pawn. Clear that template and update again to change to the new one.
 
-The Lovin' and intimate health fields come off the card, edited or not, when someone is under 18 in the game or on the card, or when you wrote an age that isn't a number.
+The Lovin', intimate health and intimate genes fields come off the card, edited or not, when someone is under 18 in the game or on the card, or when you wrote an age that isn't a number.
 
 ## Setup
 
@@ -125,17 +142,17 @@ If **Characters** is already open in Sanctum, reload it to see new and updated c
 
 ## Privacy and security
 
-- The mod only talks to `127.0.0.1`, uses no proxy and follows no redirects. It sends something only when you click the button, and to test the connection when you press **Test connection**.
+- The mod only talks to `127.0.0.1`, uses no proxy and follows no redirects. It sends something only when you click a button, and to test the connection when you press **Test connection**. The one exception is an ideoligion that you exported, which it keeps in sync. For that it asks Sanctum which ones it has when you load a game, once a day in the game and after a reform.
 - The mod uses the same local address as Sanctum's own pages, which Sanctum opens to programs on your computer. There is no extra way in, and nothing changes for other devices and websites.
 - Turn the plugin off, and the mod sends nothing.
-- The plugin's only permission is a place in Sanctum's menu. It keeps a list of who was sent (name, colony, time, cards, lorebook and the titles of their last 5 log entries) and hashes of what was sent for each part of their card, to tell your edits from the game's.
+- The plugin's only permission is a place in Sanctum's menu. It keeps a list of who was sent (name, colony, time, cards, lorebook and the titles of their last 5 log entries) and hashes of what was sent for each part of their card, to tell your edits from the game's. For an exported ideoligion it has the name, the lorebook, how many memes and precepts there are, and when it was last sent.
 - The card itself has the number of its last update, the id of its lorebook, and a random id that it shares with a persona made from it. An entry in a lorebook that is for adults only has a hash for each person in it. A card that you export brings its lorebook along, as Sanctum does with every linked lorebook. Take the lorebook off the card first if the log is not for others.
 - Text from the game can't run as a macro or a template in Sanctum: curly braces are left out. The `{{char}}` in the relationships comes from the mod. The card's context template, and the condition around what is about sex, are always the same and have nothing from the game in them.
 - A pawn, and each event in a log, is recognized by a hash. World seeds and save names are not sent. The colony's name and the in-game date are.
 
 ## Performance
 
-Every 250 ticks (about 4 seconds at normal speed) the mod looks for new lines in the game's log, and turns only those into text. It changes nothing about the log or anything else in the game. The logs are packed in the save. While a Bio tab is open, there is one more button. Reading a pawn and taking its portrait happens once, on the click, and packing and sending it happens in the background.
+Every 250 ticks (about 4 seconds at normal speed) the mod looks for new lines in the game's log, and turns only those into text. It changes nothing about the log or anything else in the game. The logs are packed in the save. While a Bio tab or the Ideoligions tab is open, there is one more button. An ideoligion that you exported is read once a day. Reading a pawn and taking its portrait happens once, on the click, and packing and sending it happens in the background.
 
 ## Building
 

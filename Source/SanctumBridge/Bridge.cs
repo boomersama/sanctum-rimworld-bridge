@@ -154,6 +154,7 @@ namespace SanctumBridge
 				parts.Relationships.Minors = minors;
 				parts.Relationships.Minor |= minors.Contains(source);
 			}
+			await ConnectIdeoligion(cards);
 			foreach (Target card in cards)
 				await Update(card, sent);
 			sent.Cards = cards.Count;
@@ -174,6 +175,19 @@ namespace SanctumBridge
 			return sent;
 		}
 
+		/// <summary>The lorebook of what the pawn believes, once the player exported that.</summary>
+		private async Task ConnectIdeoligion(List<Target> cards)
+		{
+			if (parts.Ideoligion == null)
+				return;
+			JsonObject known = await sanctum.Stored(IdeoBridge.Ideos) as JsonObject ?? new JsonObject();
+			string book = parts.Ideoligion.Length > 0 ? IdeoBridge.BookOf(known[parts.Ideoligion] as JsonObject) : null;
+			List<string> all = known.Select(i => Id(i.Value as JsonObject, "book")).ToList();
+			// One that was unlinked on the plugin's page is the player's now, and stays where it is.
+			foreach (Target card in cards.Where(c => book != null || all.Contains(CardParts.IdeoligionOf(c.Card))))
+				card.Changed |= IdeoBridge.Connect(card.Card, book, parts.Ideoligion);
+		}
+
 		// ---------- the prompt for pictures ----------
 
 		/// <summary>
@@ -183,6 +197,7 @@ namespace SanctumBridge
 		private async Task ShareTags(Sent sent)
 		{
 			string before = Text("macro"), macro = PictureTags.MacroFor(Id("card"));
+			JsonObject was = before == null ? null : (await TagsWithout(null))[before] as JsonObject;
 			JsonObject macros = await TagsWithout(before);
 			List<string> known = links.Select(l => CardParts.TextOf((l.Value as JsonObject)?["macro"])).ToList();
 			// Of someone who was unlinked.
@@ -190,20 +205,47 @@ namespace SanctumBridge
 				macros.Remove(name);
 			foreach (string person in minors)
 				if (CardParts.TextOf((links[person] as JsonObject)?["macro"]) is { } theirs && macros[theirs] is JsonObject prompt)
-					prompt["text"] = PictureTags.ForMinor(CardParts.TextOf(prompt["text"]));
+					Protect(prompt);
 			if (parts.Looks != null)
 			{
 				if (macro != before)
 					sent.Macro = macro;
 				link["macro"] = macro;
+				bool minor = parts.Minor || minors.Contains(source);
+				string game = parts.Looks.Text(!minor), text = Edited(was);
 				macros[macro] = new JsonObject
 				{
 					["label"] = PictureTags.LabelFor(CardText.Label(parts.ShortName), CardText.Label(colony)),
-					["text"] = parts.Looks.Text(!parts.Minor && !minors.Contains(source))
+					["text"] = minor || text == null ? game : text,
+					["game"] = game,
+					["minor"] = minor
 				};
 			}
+			// A mod broke it. What the player wrote doesn't need the game.
+			else if (macro == before && !parts.Minor && !minors.Contains(source) && Edited(was) != null)
+				macros[macro] = was.DeepClone();
 			if (!JsonNode.DeepEquals(macros, await TagsWithout(null)))
 				await sanctum.Store(Macros, macros);
+		}
+
+		/// <summary>
+		/// A prompt as the player wrote it on the plugin's page, or null. That one stays. But nobody
+		/// writes one for someone under 18, and what was written before their age was known goes.
+		/// </summary>
+		private static string Edited(JsonObject prompt)
+		{
+			string text = CardParts.TextOf(prompt?["text"]), game = CardParts.TextOf(prompt?["game"]);
+			return game == null || text == game || string.IsNullOrWhiteSpace(text)
+				|| !(prompt["minor"] is JsonValue minor && minor.TryGetValue(out bool under) && !under) ? null : text;
+		}
+
+		/// <summary>The prompt of someone who turns out to be under 18: only what the game says, without the tags for adults.</summary>
+		private static void Protect(JsonObject prompt)
+		{
+			string game = PictureTags.ForMinor(CardParts.TextOf(prompt["game"]) ?? CardParts.TextOf(prompt["text"]));
+			prompt["text"] = game;
+			prompt["game"] = game;
+			prompt["minor"] = true;
 		}
 
 		/// <summary>Everyone's prompts, but not this one.</summary>

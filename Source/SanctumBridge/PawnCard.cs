@@ -50,6 +50,7 @@ namespace SanctumBridge
 			Colony = Label(Faction.OfPlayerSilentFail?.Name);
 			Source = SourceOf(pawn);
 
+			Parts.Minor = !LovinTab.IsAdult(pawn);
 			Part("name", Name);
 			Part("basics", Basics);
 			Part("belonging", Belonging);
@@ -62,7 +63,6 @@ namespace SanctumBridge
 			Part("abilities", Abilities);
 			Part("genes", Genes);
 			Part("records", Records);
-			Parts.Minor = !LovinTab.IsAdult(pawn);
 			Parts.Minors = PawnsFinder.All_AliveOrDead.Append(pawn)
 				.Where(p => p.RaceProps.Humanlike && !LovinTab.IsAdult(p)).Select(SourceOf).ToHashSet();
 			Part("lovin", Lovin);
@@ -159,6 +159,13 @@ namespace SanctumBridge
 			Parts.AddCustom(KeyFor(key, title), title, Clean(value));
 		}
 
+		/// <param name="forMinor">What is on the card of someone under 18.</param>
+		private void Text(string key, string value, string forMinor)
+		{
+			string title = Title(key);
+			Parts.AddEither(KeyFor(key, title), title, Clean(value), Clean(forMinor));
+		}
+
 		private void Number(string key, string title, double value) =>
 			Parts.AddCustom(KeyFor(key, title), title, value);
 
@@ -252,6 +259,7 @@ namespace SanctumBridge
 
 		private void Belonging()
 		{
+			Parts.Ideoligion = pawn.Ideo != null && PawnIdeo.Active ? PawnIdeo.SourceOf(pawn.Ideo) : "";
 			if (pawn.Faction != null && !pawn.Faction.Hidden)
 				Text("faction", pawn.Faction.Name);
 			List<ExtraFaction> extra = new List<ExtraFaction>();
@@ -389,10 +397,37 @@ namespace SanctumBridge
 				return;
 			// A baseliner is just a person, with nothing to say about it.
 			if (!IsBaseliner)
-				Text("xenotype", Entry(pawn.genes.XenotypeLabelCap, pawn.genes.UniqueXenotype ? "" :
-					pawn.genes.Xenotype.descriptionShort ?? pawn.genes.Xenotype.description));
-			Text("genes", Names(pawn.genes.GenesListForReading.Where(g => g.Active && !IsLook(g.def))
-				.Select(g => g.LabelCap)));
+			{
+				string name = pawn.genes.XenotypeLabelCap, about = pawn.genes.UniqueXenotype ? "" : pawn.genes.Xenotype.description;
+				Text("xenotype", Entry(name, About(about, false)), Entry(name, About(about, true)));
+			}
+			List<Gene> genes = pawn.genes.GenesListForReading.Where(g => g.Active && !IsLook(g.def)).ToList();
+			string All(IEnumerable<Gene> some, bool minor) =>
+				Lines(some.Select(g => Entry(g.LabelCap, About(g.def.DescriptionFull, minor))));
+			List<Gene> sex = genes.Where(g => IsAboutSex(g.def)).ToList();
+			Text("genes", All(genes.Except(sex), false), All(genes.Except(sex).Where(g => !IsForAdults(TextOf(g.def))), true));
+			// Like everything else about sex, not in chats by itself.
+			if (!Parts.Minor)
+				Text("lovin_intimate_genes", All(sex, false));
+		}
+
+		private static string TextOf(GeneDef gene) => gene.LabelCap + "\n" + gene.description;
+
+		private static bool IsAboutSex(GeneDef gene) =>
+			Subjects.IsSex(TextOf(gene)) || Subjects.IsSex(Subjects.WordsOf(gene.defName));
+
+		private static bool IsForAdults(string text) => Subjects.IsSex(text) || Subjects.IsRomance("", text);
+
+		/// <summary>
+		/// All the game says about a gene or a xenotype, in one line. What it costs to make isn't
+		/// something about the person.
+		/// </summary>
+		private static string About(string description, bool minor)
+		{
+			string[] costs = new[] { "Complexity", "Metabolism", "ArchitesRequired" }
+				.Select(key => Label(key.Translate()).CapitalizeFirst() + ": ").ToArray();
+			return string.Join(" ", CardText.Sections(Clean(description), line => costs.Any(line.StartsWith)
+				|| minor && IsForAdults(line)).Select(CardText.Sentence));
 		}
 
 		/// <summary>

@@ -19,6 +19,36 @@
 	<BLSanctumBridge.UpdateCard>Update card</BLSanctumBridge.UpdateCard>
 	<BLSanctumBridge.NewCard>Make a new card</BLSanctumBridge.NewCard>
 
+	<!-- An ideoligion as a lorebook. {0} of Exported and Synced: its name -->
+	<BLSanctumBridge.Ideo.Export>Export</BLSanctumBridge.Ideo.Export>
+	<BLSanctumBridge.Ideo.ExportTip>Send this ideoligion to Sanctum as a lorebook, with an entry for every meme and precept and what it means.\n\nAfter that it is kept up to date by itself, also when a fluid ideoligion is reformed. What you change in Sanctum stays.</BLSanctumBridge.Ideo.ExportTip>
+	<BLSanctumBridge.Ideo.Exported>{0} is a lorebook in Sanctum now, with {1} entries.</BLSanctumBridge.Ideo.Exported>
+	<BLSanctumBridge.Ideo.Updated>Updated {0} in Sanctum: {1} new, {2} changed, {3} gone.</BLSanctumBridge.Ideo.Updated>
+	<BLSanctumBridge.Ideo.Same>{0} is up to date in Sanctum.</BLSanctumBridge.Ideo.Same>
+	<BLSanctumBridge.Ideo.Card>One card of its believers uses it.</BLSanctumBridge.Ideo.Card>
+	<BLSanctumBridge.Ideo.Cards>{0} cards of its believers use it.</BLSanctumBridge.Ideo.Cards>
+	<BLSanctumBridge.Ideo.Failed>Could not send the ideoligion to Sanctum. The log has the details.</BLSanctumBridge.Ideo.Failed>
+	<BLSanctumBridge.Ideo.Book>{0}: ideoligion</BLSanctumBridge.Ideo.Book>
+	<BLSanctumBridge.Ideo.About>What an ideoligion in RimWorld believes: every meme and precept, in the order of the game. [BL] Sanctum Bridge keeps it up to date.</BLSanctumBridge.Ideo.About>
+	<!-- What an entry is called. {0}: "Cannibalism: Abhorrent", {1}: one of the words below -->
+	<BLSanctumBridge.Ideo.Named>{0} ({1})</BLSanctumBridge.Ideo.Named>
+	<BLSanctumBridge.Ideo.Ideoligion>ideoligion</BLSanctumBridge.Ideo.Ideoligion>
+	<BLSanctumBridge.Ideo.Description>description</BLSanctumBridge.Ideo.Description>
+	<BLSanctumBridge.Ideo.Structure>structure</BLSanctumBridge.Ideo.Structure>
+	<BLSanctumBridge.Ideo.Meme>meme</BLSanctumBridge.Ideo.Meme>
+	<BLSanctumBridge.Ideo.Precept>precept</BLSanctumBridge.Ideo.Precept>
+	<BLSanctumBridge.Ideo.Role>role</BLSanctumBridge.Ideo.Role>
+	<BLSanctumBridge.Ideo.Ritual>ritual</BLSanctumBridge.Ideo.Ritual>
+	<BLSanctumBridge.Ideo.Building>building</BLSanctumBridge.Ideo.Building>
+	<BLSanctumBridge.Ideo.Relic>relic</BLSanctumBridge.Ideo.Relic>
+	<BLSanctumBridge.Ideo.Weapons>weapons</BLSanctumBridge.Ideo.Weapons>
+	<BLSanctumBridge.Ideo.Animal>venerated animal</BLSanctumBridge.Ideo.Animal>
+	<BLSanctumBridge.Ideo.Xenotype>preferred xenotype</BLSanctumBridge.Ideo.Xenotype>
+	<BLSanctumBridge.Ideo.Apparel>apparel</BLSanctumBridge.Ideo.Apparel>
+	<BLSanctumBridge.Ideo.Members>Followers: {0}</BLSanctumBridge.Ideo.Members>
+	<BLSanctumBridge.Ideo.Culture>Culture: {0}</BLSanctumBridge.Ideo.Culture>
+	<BLSanctumBridge.Ideo.Deities>Deities: {0}</BLSanctumBridge.Ideo.Deities>
+
 	<!-- What can go wrong. {0}: the port, or what Sanctum said -->
 	<BLSanctumBridge.Problem.NoPlugin>Sanctum doesn't have the RimWorld plugin yet. Install it in Sanctum, under Plugins.</BLSanctumBridge.Problem.NoPlugin>
 	<BLSanctumBridge.Problem.PluginOff>The RimWorld plugin is off. Turn it on in Sanctum, under Plugins.</BLSanctumBridge.Problem.PluginOff>
@@ -96,6 +126,7 @@
 	<BLSanctumBridge.Field.records_time>Records: Time</BLSanctumBridge.Field.records_time>
 	<BLSanctumBridge.Field.records_misc>Records: Misc</BLSanctumBridge.Field.records_misc>
 	<BLSanctumBridge.Field.lovin_intimate_health>Intimate health</BLSanctumBridge.Field.lovin_intimate_health>
+	<BLSanctumBridge.Field.lovin_intimate_genes>Intimate genes</BLSanctumBridge.Field.lovin_intimate_genes>
 	<BLSanctumBridge.Field.lovin_penis>Penis</BLSanctumBridge.Field.lovin_penis>
 	<BLSanctumBridge.Field.lovin_vagina>Vagina</BLSanctumBridge.Field.lovin_vagina>
 	<BLSanctumBridge.Field.lovin_breasts>Breasts</BLSanctumBridge.Field.lovin_breasts>

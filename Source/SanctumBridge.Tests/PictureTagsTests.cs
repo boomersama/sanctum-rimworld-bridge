@@ -293,6 +293,77 @@ namespace SanctumBridge.Tests
 			Assert.Empty(Macros(sanctum));
 		}
 
+		private static void Edit(FakeSanctum sanctum, string macro, string text) => Macros(sanctum)[macro]["text"] = text;
+
+		[Fact]
+		public async Task AnEditedPromptStays()
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			await Send(sanctum, Pawn("Vera"), "rw-1");
+			Assert.Equal(((string)Macros(sanctum)["card_0"]["text"], false),
+				((string)Macros(sanctum)["card_0"]["game"], (bool)Macros(sanctum)["card_0"]["minor"]));
+			Edit(sanctum, "card_0", "1girl, red coat");
+			CardParts news = Pawn("Vera");
+			news.Looks = new PictureTags();
+			news.Looks.Add("1girl", "one-eyed");
+			await Send(sanctum, news, "rw-1", Existing.Update);
+			Assert.Equal("1girl, red coat", Prompt(sanctum, "card_0"));
+			Assert.Equal("1girl, one-eyed", (string)Macros(sanctum)["card_0"]["game"]);
+			news = Pawn("Vera");
+			news.Looks = null;
+			await Send(sanctum, news, "rw-1", Existing.Update);
+			Assert.Equal("1girl, red coat", Prompt(sanctum, "card_0"));
+			// Someone else's update, and a new card.
+			await Send(sanctum, Pawn("Other"), "rw-2");
+			await Send(sanctum, Pawn("Vera"), "rw-1", Existing.New);
+			Assert.Equal("1girl, red coat", Prompt(sanctum, "card_2"));
+			// Back to the game's.
+			Edit(sanctum, "card_2", (string)Macros(sanctum)["card_2"]["game"]);
+			news = Pawn("Vera");
+			news.Looks = new PictureTags();
+			news.Looks.Add("1girl", "blind");
+			await Send(sanctum, news, "rw-1", Existing.Update);
+			Assert.Equal("1girl, blind", Prompt(sanctum, "card_2"));
+		}
+
+		[Theory]
+		[InlineData(true)]
+		[InlineData(false)]
+		public async Task NobodyWritesThePromptOfAMinor(bool from)
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			await Send(sanctum, Pawn("Kid", true), "rw-1");
+			Assert.True((bool)Macros(sanctum)["card_0"]["minor"]);
+			Edit(sanctum, "card_0", "1girl, something else");
+			if (from)
+				await Send(sanctum, Pawn("Kid", true), "rw-1", Existing.Update);
+			else
+				await Send(sanctum, Pawn("Other"), "rw-2", Existing.Ask, "rw-1");
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_0"));
+			// Nor does what was written before become theirs.
+			await Send(sanctum, Pawn("Vera"), "rw-3");
+			string macro = Macros(sanctum).Last().Key;
+			Edit(sanctum, macro, "1girl, large breasts, something else");
+			await Send(sanctum, Pawn("Other"), "rw-4", Existing.Ask, "rw-1", "rw-3");
+			Assert.Equal(Vera().Text(false), Prompt(sanctum, macro));
+			Assert.Equal(Vera().Text(false), (string)Macros(sanctum)[macro]["game"]);
+			CardParts broken = Pawn("Vera", true);
+			broken.Looks = null;
+			Edit(sanctum, macro, "1girl, large breasts");
+			await Send(sanctum, broken, "rw-3", Existing.Update);
+			Assert.False(Macros(sanctum).ContainsKey(macro));
+		}
+
+		[Fact]
+		public async Task APromptFromAnOlderVersionIsTheGames()
+		{
+			using FakeSanctum sanctum = new FakeSanctum();
+			await Send(sanctum, Pawn("Vera"), "rw-1");
+			sanctum.Storage["picture:macros"]["card_0"] = new JsonObject { ["label"] = "Vera", ["text"] = "1girl, old man" };
+			await Send(sanctum, Pawn("Vera"), "rw-1", Existing.Update);
+			Assert.Equal(Vera().Text(true), Prompt(sanctum, "card_0"));
+		}
+
 		[Fact]
 		public async Task UnlinkedPeopleLeaveNoPrompt()
 		{

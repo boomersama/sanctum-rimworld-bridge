@@ -23,7 +23,11 @@ namespace SanctumBridge
 			await Send(card, Existing.Ask);
 		});
 
-		private static async Task Run(Func<Task> send)
+		/// <summary>Whether something is on its way.</summary>
+		internal static bool Busy => busy;
+
+		/// <param name="failed">What to tell the player when it breaks, or null to only log it.</param>
+		internal static async Task Run(Func<Task> send, string failed = "BLSanctumBridge.Failed")
 		{
 			if (busy)
 				return;
@@ -34,8 +38,9 @@ namespace SanctumBridge
 			}
 			catch (Exception e)
 			{
-				Log.Error("[BL] Sanctum Bridge: could not send the pawn: " + e);
-				Messages.Message("BLSanctumBridge.Failed".Translate(), MessageTypeDefOf.RejectInput, false);
+				Log.Error("[BL] Sanctum Bridge: could not send it: " + e);
+				if (failed != null)
+					Messages.Message(failed.Translate(), MessageTypeDefOf.RejectInput, false);
 			}
 			finally
 			{

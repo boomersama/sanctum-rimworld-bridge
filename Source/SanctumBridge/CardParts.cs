@@ -28,10 +28,10 @@ namespace SanctumBridge
 		/// <summary>
 		/// Where a card has the number of its last update: data.extensions.sanctum_bridge. It also
 		/// has the id that the card shares with its copies, the kind of card it was then, the lorebook
-		/// it was given, and whether it was given the image.
+		/// it was given, that of the pawn's ideoligion, and whether it was given the image.
 		/// </summary>
 		private const string Extension = "sanctum_bridge", Revision = "revision", Family = "id", Kind = "kind",
-			Book = "book", Image = "image";
+			Book = "book", Image = "image", Faith = "ideoligion";
 
 		/// <summary>The set of images a portrait goes in when the card has a picture chosen in Sanctum.</summary>
 		private const string ImageSet = "RimWorld", ImageType = "x_alt", Embedded = "embeded://";
@@ -74,6 +74,8 @@ namespace SanctumBridge
 		public byte[] SmallPicture { get; set; }
 		/// <summary>What the prompt for a picture is made of. Not on the card. Null when a mod broke it.</summary>
 		public PictureTags Looks { get; set; }
+		/// <summary>The pawn's ideoligion, as in <see cref="Beliefs.Source"/>. Empty for none, null when it isn't known.</summary>
+		public string Ideoligion { get; set; }
 		/// <summary>What the game calls the pawn. The card has the full name.</summary>
 		public string ShortName { get; set; }
 
@@ -166,6 +168,33 @@ namespace SanctumBridge
 			AddCustom(RelationshipsKey, title, "string", people.Table());
 		}
 
+		/// <summary>What is on the card of an adult, and what is there instead for someone under 18.</summary>
+		private readonly Dictionary<string, (JsonNode Adult, JsonNode Minor)> either =
+			new Dictionary<string, (JsonNode, JsonNode)>();
+
+		/// <summary>A custom field that says less on the card of someone under 18. Set <see cref="Minor"/> first.</summary>
+		public void AddEither(string key, string title, string value, string forMinor)
+		{
+			AddCustom(key, title, value);
+			JsonNode adult = this[Custom + key];
+			parts.Remove(Custom + key);
+			order.Remove(Custom + key);
+			AddCustom(key, title, forMinor);
+			either[Custom + key] = (adult, this[Custom + key]);
+			if (!order.Contains(Custom + key))
+				order.Add(Custom + key);
+			Choose(Minor);
+		}
+
+		private void Choose(bool minor)
+		{
+			foreach ((string part, (JsonNode Adult, JsonNode Minor) value) in either)
+				if ((minor ? value.Minor : value.Adult) is { } now)
+					parts[part] = now;
+				else
+					parts.Remove(part);
+		}
+
 		// ---------- to and from a card ----------
 
 		/// <summary>The whole card, as Sanctum (and any app that reads Character Card V3) takes it.</summary>
@@ -185,7 +214,7 @@ namespace SanctumBridge
 					}
 				}
 			};
-			foreach (string part in order)
+			foreach (string part in order.Where(parts.ContainsKey))
 				Write(card, part, parts[part]);
 			return card;
 		}
@@ -194,7 +223,7 @@ namespace SanctumBridge
 		public CardHistory History()
 		{
 			CardHistory history = new CardHistory();
-			history.Add(order.Select(part => KeyValuePair.Create(part, Mark(parts[part]))));
+			history.Add(order.Where(parts.ContainsKey).Select(part => KeyValuePair.Create(part, Mark(parts[part]))));
 			return history;
 		}
 
@@ -220,6 +249,7 @@ namespace SanctumBridge
 			int revision = RevisionOf(card, history);
 			bool minor = SaysMinor(card, history);
 			Changes changes = new Changes { Any = Rename(card, history, revision) };
+			Choose(minor);
 			if (this[Custom + RelationshipsKey] != null)
 			{
 				Relationships.Persona = kind == SanctumClient.Personas;
@@ -292,6 +322,33 @@ namespace SanctumBridge
 				any = true;
 			}
 			return any;
+		}
+
+		/// <summary>The lorebook the card was given for the pawn's ideoligion, or null.</summary>
+		public static string IdeoligionOf(JsonObject card) => TextOf(Ours(card)?[Faith]);
+
+		/// <summary>
+		/// Gives the card the lorebook of the pawn's ideoligion, in place of the one from before. One
+		/// that was taken off the card in Sanctum doesn't come back.
+		/// </summary>
+		/// <param name="book">Null for none.</param>
+		public static bool ConnectIdeoligion(JsonObject card, string book)
+		{
+			JsonObject ours = Ours(card);
+			string before = TextOf(ours?[Faith]);
+			if (before == book)
+				return false;
+			if (before != null && Inner(Inner(Inner(card, "data"), "extensions"), "sanctum")["lorebooks"] is JsonArray books)
+				foreach (JsonNode old in books.Where(b => TextOf(b) == before).ToList())
+					books.Remove(old);
+			ours ??= Inner(Inner(Inner(card, "data"), "extensions"), Extension);
+			ours.Remove(Faith);
+			if (book != null)
+			{
+				ours[Faith] = book;
+				AddBook(card, book);
+			}
+			return true;
 		}
 
 		/// <summary>Whether a card was made from another in Sanctum, in any way.</summary>
