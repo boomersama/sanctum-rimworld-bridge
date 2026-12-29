@@ -112,7 +112,8 @@ async function unlink(e, pawn, name) {
 
 /** A persona from the character, or the other way around. Updates from the game go to both. */
 async function copyCard(pawn, name) {
-	if (!cards?.copy) return say('Update Sanctum first. This one can’t copy cards from here yet.', true);
+	if (!window.sanctum.can('cards.save'))
+		return say('Allow this first: ⋯ at the top of the page, then Optional permissions.', true);
 	const { id } = sent[pawn];
 	if (!isMark(id)) return say(`Update ${short(name)} from the game first.`, true);
 	try {
@@ -305,7 +306,7 @@ const only = (about) => (kindOf(about) === 'both' ? null : cardsOf(about)?.find(
 function copyTo(pawn, name) {
 	const about = sent[pawn];
 	const kind = kindOf(about);
-	if (kind === 'both' || (cards?.copy && isMark(about.id) && !only(about))) return [];
+	if (kind === 'both' || (isMark(about.id) && !only(about))) return [];
 	const label = kind === 'personas' ? 'Copy to character' : 'Copy to persona';
 	return [{ label, run: () => copyCard(pawn, name) }, '-'];
 }
@@ -537,7 +538,7 @@ function drawIdeos(words) {
 	found.sort(([, a], [, b]) => byName(String(a.name ?? ''), String(b.name ?? '')));
 	fill(
 		$('ideos'),
-		found.length &&
+		found.length > 0 &&
 			h('section', null, h('h3', null, 'Ideoligions'), h('ul', { class: 'people' }, found.map(ideoligion)))
 	);
 	return found.length;
