@@ -181,4 +181,4 @@ dotnet test Source/SanctumBridge.Tests
 
 You can take the mod out of a save. The game then says once that it doesn't know `SanctumBridge.PawnLogs`, and drops what the mod remembered.
 
-`manifest.json` and `Plugin/` are the plugin for Sanctum. The rest is the mod.
+`manifest.json` and `Plugin/` are the plugin for Sanctum. The rest is the mod. Each has its own version number and changelog: [the mod](CHANGELOG.md) and [the plugin](Plugin/CHANGELOG.md).
