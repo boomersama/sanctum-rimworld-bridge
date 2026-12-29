@@ -6,6 +6,17 @@ The mod for the game has its own numbers and [its own changelog](../CHANGELOG.md
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-29
+
+### Changed
+
+- Needs Sanctum 0.17.0 or newer. Update Sanctum first, then this plugin.
+- **Breaking:** **Copy to persona** and **Copy to character** wait until you allow them: ⋯ at the top of the RimWorld page, then **Optional permissions**. Everything else works without that.
+
+### Fixed
+
+- No more **0** under the list when you haven't exported an ideoligion.
+
 ## 0.13.0 - 2026-12-29
 
 ### Changed
