@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -34,5 +37,49 @@ namespace SanctumBridge
 
 		/// <summary>For names and titles, which are one line.</summary>
 		public static string Label(string text) => Spaces.Replace(Plain(text), " ").Trim();
+
+		/// <summary>
+		/// What a tooltip of the game says, in a few lines: its sentences on the first one, and each list
+		/// under a title on one of its own ("Effects: Pain x50%, Move speed +0.2").
+		/// </summary>
+		/// <param name="leaveOut">A title or a line that isn't wanted. A title takes its list along.</param>
+		public static List<string> Sections(string text, Func<string, bool> leaveOut = null)
+		{
+			List<string> prose = new List<string>(), lists = new List<string>(), items = new List<string>();
+			string title = null;
+			void Close()
+			{
+				if (title != null && items.Count > 0 && leaveOut?.Invoke(title) != true)
+					lists.Add(title + ": " + string.Join(", ", items));
+				title = null;
+				items.Clear();
+			}
+			foreach (string line in Plain(text).Split('\n').Select(Label))
+			{
+				string item = line.TrimStart('-', ' ');
+				if (line.Length == 0)
+					Close();
+				else if (line.EndsWith(':') || line.EndsWith('：'))
+				{
+					Close();
+					title = item.TrimEnd(':', '：', ' ');
+				}
+				else if (leaveOut?.Invoke(item) == true)
+					continue;
+				else if (title != null)
+					items.Add(item);
+				else
+					prose.Add(Sentence(line));
+			}
+			Close();
+			if (prose.Count > 0)
+				lists.Insert(0, string.Join(" ", prose));
+			return lists;
+		}
+
+		/// <summary>With something at its end.</summary>
+		public static string Sentence(string line) => Ends.IsMatch(line) ? line : line + ".";
+
+		private static readonly Regex Ends = new Regex(@"[.!?…。！？][""'”’)]?$", RegexOptions.CultureInvariant);
 	}
 }

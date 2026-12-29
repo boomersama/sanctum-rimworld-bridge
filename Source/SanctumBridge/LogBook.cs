@@ -26,7 +26,8 @@ namespace SanctumBridge
 		/// <summary>The entry that says what day it is. It comes before all others, and always fits.</summary>
 		private const string Today = "today";
 
-		private const int MaxEntries = 1500, MaxDeleted = 1000, Shown = 5, TicksPerDay = 60000;
+		private const int MaxEntries = 1500, MaxDeleted = 1000, Shown = 5, TicksPerDay = 60000,
+			FirstDay = 10000;
 		/// <summary>
 		/// How many of the last events are always in the chat, and how long they may be together. They
 		/// don't count for the budget: it would go to newer small talk first.
@@ -53,6 +54,11 @@ namespace SanctumBridge
 			+ " || !{{calc::min({{char::age}},{{user::age}})}}>=18"
 			+ " || {{char::chronological_age}}!= && !{{calc::{{char::chronological_age}}}}>=18"
 			+ " || {{user::chronological_age}}!= && !{{calc::{{user::chronological_age}}}}>=18::::", EndOfIt = "}}";
+
+		/// <summary>A text that is only told in a chat between two adults.</summary>
+		// Only braces and what escapes them could end the condition too soon.
+		public static string ForAdults(string text) =>
+			BetweenAdults + text.Replace('\\', '/').Replace("{", "").Replace("}", "") + EndOfIt;
 
 		public static JsonObject New(LogEvents log) => new JsonObject
 		{
@@ -109,7 +115,7 @@ namespace SanctumBridge
 			Dictionary<string, JsonObject> news = events.ToDictionary(e => e.Id,
 				e => Entry(e, always.Contains(e.Id), !off.Contains(e.Id)));
 			if (events.Count > 0)
-				news[Today] = TodayEntry(log.Today, log.Now);
+				news[Today] = TodayEntry(log.Today, Math.Min(FirstDay + log.Now / TicksPerDay, events.Min(e => e.Tick) - 1));
 
 			// What the player went back in time from. An export can still have it.
 			List<string> undone = Ids(ours["undone"]).Where(id => !news.ContainsKey(id)).ToList();
@@ -325,21 +331,21 @@ namespace SanctumBridge
 				about["people"] = string.Join(' ', happened.People);
 			}
 			string date = CardText.Label(happened.Date), text = date + ": " + CardText.Label(happened.Text);
-			// Only braces and what escapes them could end the condition too soon.
 			if (happened.Explicit)
-				text = BetweenAdults + text.Replace('\\', '/') + EndOfIt;
+				text = ForAdults(text);
 			return Entry(about, date + ": " + CardText.Label(happened.Label), text, happened.Keys, always, happened.Tick,
 				enabled);
 		}
 
 		/// <summary>
-		/// Two pawns have one each, from when they were last sent. The order is the day, which is
-		/// always lower than a tick on it: so this comes first, and the newer one counts.
+		/// Two pawns have one each, from when they were last sent. The order is the day, after
+		/// all of an <see cref="IdeoBook"/>. That is lower than any tick but those of the first hours. So
+		/// this comes before what happened, and the newer one counts.
 		/// </summary>
-		private static JsonObject TodayEntry(string text, int now)
+		private static JsonObject TodayEntry(string text, int order)
 		{
 			JsonObject entry = Entry(new JsonObject { ["event"] = Today }, CardText.Label(text), CardText.Label(text),
-				Array.Empty<string>(), true, now / TicksPerDay);
+				Array.Empty<string>(), true, order);
 			// Of a group, Sanctum then takes the one with the highest order.
 			Extensions(entry)["group_override"] = true;
 			return entry;

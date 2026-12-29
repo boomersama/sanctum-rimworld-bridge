@@ -57,7 +57,10 @@ namespace SanctumBridge
 		{
 			if (Find.TickManager.TicksGame % Interval == 0 && SanctumBridgeMod.Settings.logs)
 				CatchUp();
+			SendIdeo.Tick();
 		}
+
+		public override void GameComponentUpdate() => SendIdeo.Update();
 
 		/// <summary>
 		/// What happened to a pawn, with the day and the names for Sanctum. Null when the player has
@@ -414,6 +417,7 @@ namespace SanctumBridge
 		/// </summary>
 		public override void FinalizeInit()
 		{
+			SendIdeo.Due();
 			HashSet<int> there = PawnsFinder.All_AliveOrDead.Select(p => p.thingIDNumber).ToHashSet();
 			int now = GenTicks.TicksAbs;
 			logs.RemoveAll(l => !there.Contains(l.Key)

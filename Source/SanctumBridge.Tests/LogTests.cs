@@ -120,7 +120,7 @@ namespace SanctumBridge.Tests
 			Assert.Equal(new[] { "Kit", "Old Bo" }, a["keys"].AsArray().Select(k => (string)k));
 			Assert.Equal(new[] { 0, 1, 2 }, Entries(book).Select(e => (int)e["id"]));
 			JsonObject today = Entry(book, "today");
-			Assert.Equal((10, true, true), ((int)today["insertion_order"], (bool)today["constant"],
+			Assert.Equal((10010, true, true), ((int)today["insertion_order"], (bool)today["constant"],
 				(bool)today["extensions"]["ignore_budget"]));
 			Assert.Equal("Today is day 10", (string)today["content"]);
 			// The same event is in the other's book too, and Sanctum takes one of a group.
@@ -352,7 +352,8 @@ namespace SanctumBridge.Tests
 		[Fact]
 		public void TheNewerDayCounts()
 		{
-			JsonNode early = Entry(Book(Log(100, Event("a", 1))), "today"), late = Entry(Book(Log(200000, Event("a", 1))), "today");
+			JsonNode early = Entry(Book(Log(20100, Event("a", 20000))), "today"),
+				late = Entry(Book(Log(200000, Event("a", 20000))), "today");
 			Assert.True((bool)early["extensions"]["group_override"] && (bool)late["extensions"]["group_override"]);
 			Assert.True((int)early["insertion_order"] < (int)late["insertion_order"]);
 			Assert.Equal((string)early["extensions"]["group"], (string)late["extensions"]["group"]);

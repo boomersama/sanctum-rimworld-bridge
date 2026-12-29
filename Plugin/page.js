@@ -7,8 +7,15 @@
 //                       book    id of the lorebook
 //                       log     { count, latest: [title] }, or null: the book was deleted in Sanctum
 //                       macro   what their prompt is called, without the braces
-//   picture:macros    { [macro]: { label, text } }: prompts for pictures. Sanctum offers these in
-//                     Illustrate and Studio, so the key is Sanctum's
+//   ideos             { [ideoligion]: { book, slot, name, memes, precepts, fluid, gone, at } }: those
+//                     exported in the game. The mod keeps them up to date while they are in here
+//                       gone    the lorebook was deleted in Sanctum
+//   picture:macros    { [macro]: { label, text, game, minor } }: prompts for pictures. Sanctum offers
+//                     these in Illustrate and Studio, so the key and the first two are Sanctum's
+//                       text    what is used. When it isn't the same as game, someone wrote it here,
+//                               and the mod leaves it alone
+//                       game    what the game says
+//                       minor   under 18, or of no known age: nobody writes these but the mod
 //   portrait:<card>   the portrait from the game, small: a PNG in base64
 //   page:sort         { by, desc }: how this page orders them
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
@@ -50,6 +57,11 @@ const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 let shown;
 let sent = {};
 let macros = {};
+let ideos = {};
+/** The prompt that is being written: { pawn, macro, text }. */
+let editing = null;
+/** Sanctum's limit for a prompt. */
+const PROMPT = 2000;
 /** The cards in Sanctum by the id on them. The game only tells of a copy with its next update. */
 let marked = {};
 /** Whose latest events are open, and whose prompt. */
@@ -118,6 +130,87 @@ async function copyCard(pawn, name) {
 	await look();
 }
 
+/** The lorebook stays, but the game doesn't write in it any more. */
+async function unlinkIdeo(e, id, name) {
+	if (!deleteIt) return say('Update Sanctum first. This one has no Undo for plugins yet.', true);
+	await deleteIt(e, {
+		ask: `Unlink ${short(name)}?`,
+		text: 'Its lorebook stays in Sanctum, but isn’t kept up to date any more. Export it in the game to start a new one.',
+		yes: 'Unlink',
+		done: `${short(name)} unlinked`,
+		async run(undo) {
+			const { [id]: gone, ...rest } = await read('ideos');
+			if (!gone) return false;
+			await undo.storage.set('ideos', rest);
+		}
+	});
+	await look();
+}
+
+/**
+ * Writes someone's prompt, or goes back to the game's when it's empty. Never for someone under 18:
+ * what they have is only what the game says, and the mod checks that too.
+ */
+async function writePrompt(macro, text, store = storage) {
+	const now = await read('picture:macros');
+	const about = Object.hasOwn(now, macro) && now[macro];
+	if (!canEdit(about)) return false;
+	const line = text.replace(/\s+/g, ' ').trim().slice(0, PROMPT);
+	await store.set('picture:macros', { ...now, [macro]: { ...about, text: line || about.game } });
+}
+const canEdit = (about) => isObject(about) && about.minor === false && typeof about.game === 'string';
+
+function edit(pawn, prompt) {
+	if (!prompt.edits)
+		return say(
+			prompt.minor
+				? 'The game writes the prompt of anyone under 18.'
+				: `Update ${short(String(sent[pawn]?.name ?? ''))} from the game first.`,
+			true
+		);
+	if (editing && editing.pawn !== pawn && isWritten()) return say('Save or cancel the other prompt first.', true);
+	editing = { pawn, macro: sent[pawn].macro, text: prompt.text };
+	openPrompts.add(pawn);
+	draw();
+	const box = document.querySelector('.prompt textarea');
+	box?.focus();
+	box?.setSelectionRange(box.value.length, box.value.length);
+}
+const isWritten = () => editing.text !== macros[editing.macro]?.text;
+
+/** Back to the list, with the keyboard on the button that opened the box. */
+async function stopEditing() {
+	const { pawn } = editing;
+	editing = null;
+	shown = '';
+	await look();
+	[...document.querySelectorAll('[data-does="Edit"]')].find((b) => b.dataset.pawn === pawn)?.focus();
+}
+
+async function savePrompt() {
+	try {
+		if ((await writePrompt(editing.macro, editing.text)) === false)
+			return say('This prompt changed in the game. Copy your text, then cancel.', true);
+		void ui.notify('Prompt saved');
+		await stopEditing();
+	} catch (e) {
+		say(errorText(e), true);
+	}
+}
+
+/** Nothing asks, but there is an Undo. */
+async function resetPrompt(pawn) {
+	try {
+		const { name, macro } = sent[pawn];
+		await window.sanctum.undoable(`${short(String(name))} has the game’s prompt`, (undo) =>
+			writePrompt(macro, '', undo.storage)
+		);
+	} catch (e) {
+		say(errorText(e), true);
+	}
+	await look();
+}
+
 async function newLog(pawn) {
 	const now = await read();
 	if (!now[pawn]) return;
@@ -154,10 +247,13 @@ async function copy(text, what) {
 	}
 }
 
-/** { macro, text } of someone's prompt, or null: it comes with an update from the game. */
+/** { macro, text, edits, edited, minor } of someone's prompt, or null: it comes with an update from the game. */
 function promptOf({ macro }) {
-	const text = Object.hasOwn(macros, macro ?? '') && macros[macro]?.text;
-	return typeof text === 'string' && text ? { macro: `{{${macro}}}`, text } : null;
+	const about = Object.hasOwn(macros, macro ?? '') && macros[macro];
+	const text = about?.text;
+	if (typeof text !== 'string' || !text) return null;
+	const edits = canEdit(about);
+	return { macro: `{{${macro}}}`, text, edits, edited: edits && text !== about.game, minor: about.minor === true };
 }
 
 /** { at, src } by card: read once, and again after an update from the game. */
@@ -226,11 +322,27 @@ const copies = ({ macro, text }) => [
 	{ label: 'Copy prompt', run: () => copy(text, 'Prompt') }
 ].filter(Boolean);
 
+/** What can be changed about a prompt: nothing for anyone under 18. */
+const changes = (pawn, prompt) => [
+	!prompt.minor && { label: 'Edit', long: 'Edit prompt', run: () => edit(pawn, prompt) },
+	prompt.edited && {
+		label: 'Use the game’s',
+		long: 'Use the game’s prompt',
+		run: () => resetPrompt(pawn)
+	}
+].filter(Boolean);
+
 /** What can be done with someone: a right-click on their row, holding it, or ⋯. */
 const actions = (pawn, name, prompt) => [
 	{ heading: name },
 	...copyTo(pawn, name),
-	...(prompt ? [...copies(prompt), '-'] : []),
+	...(prompt
+		? [
+				...copies(prompt),
+				...changes(pawn, prompt).map(({ long, run }) => ({ label: long, run })),
+				'-'
+			]
+		: []),
 	{ label: 'Unlink', danger: true, run: (e) => unlink(e, pawn, name) }
 ];
 
@@ -316,17 +428,126 @@ function promptFold(pawn, prompt) {
 			'summary',
 			{ dataset: { pawn, does: 'prompt' } },
 			'Picture prompt',
-			fillsIn && [' ', h('code', null, prompt.macro)]
+			fillsIn && [' ', h('code', null, prompt.macro)],
+			prompt.edited && [' ', h('span', { class: 'edited' }, 'Edited')]
 		),
-		h('p', null, prompt.text),
-		h(
+		editing?.pawn === pawn ? promptEditor(pawn) : h('p', null, prompt.text),
+		editing?.pawn !== pawn && h(
 			'div',
 			{ class: 'copy' },
-			copies(prompt).map(({ label, run }) =>
+			[...changes(pawn, prompt), ...copies(prompt)].map(({ label, run }) =>
 				h('button', { type: 'button', class: 'btn', dataset: { pawn, does: label }, onclick: run }, label)
 			)
 		)
 	);
+}
+
+function promptEditor(pawn) {
+	const save = h(
+		'button',
+		{ type: 'submit', class: 'btn primary', dataset: { pawn, does: 'save' }, disabled: !isWritten() },
+		'Save'
+	);
+	const box = h('textarea', {
+		'aria-label': 'Picture prompt',
+		maxlength: PROMPT,
+		spellcheck: false,
+		dataset: { pawn, does: 'write' },
+		oninput: (e) => {
+			editing.text = e.target.value;
+			save.disabled = !isWritten();
+		},
+		onkeydown: (e) => {
+			if (e.isComposing) return;
+			// A prompt is one line, so Enter has nothing else to do.
+			if (e.key === 'Enter' && !e.shiftKey) {
+				e.preventDefault();
+				if (isWritten()) savePrompt();
+			} else if (e.key === 'Escape' && !isWritten()) stopEditing();
+		}
+	});
+	box.value = editing.text;
+	return h(
+		'form',
+		{
+			class: 'write',
+			onsubmit: (e) => {
+				e.preventDefault();
+				savePrompt();
+			}
+		},
+		box,
+		h('small', null, 'Updates from the game leave it as you write it.'),
+		h(
+			'div',
+			{ class: 'copy' },
+			h(
+				'button',
+				{ type: 'button', class: 'btn', dataset: { pawn, does: 'cancel' }, onclick: stopEditing },
+				'Cancel'
+			),
+			save
+		)
+	);
+}
+
+function ideoligion([id, about]) {
+	const name = String(about.name ?? '');
+	const items = () => [
+		{ heading: name },
+		{ label: 'Unlink', danger: true, run: (e) => unlinkIdeo(e, id, name) }
+	];
+	const what = [
+		Number.isFinite(about.memes) && count(about.memes, 'meme'),
+		Number.isFinite(about.precepts) && count(about.precepts, 'precept'),
+		about.fluid === true && 'fluid'
+	].filter(Boolean);
+	const li = h(
+		'li',
+		null,
+		h(
+			'div',
+			{ class: 'top' },
+			h(
+				'div',
+				{ class: 'who' },
+				h('b', null, name),
+				h('div', { class: 'about' }, h('span', null, what.join(', ')), when(about.at))
+			),
+			h(
+				'button',
+				{
+					type: 'button',
+					class: 'btn icon more',
+					title: 'More',
+					'aria-label': `More for ${name}`,
+					'aria-haspopup': 'menu',
+					dataset: { pawn: id, does: 'more' },
+					onclick: (e) => (menu ? menu(e, name, items()) : unlinkIdeo(e, id, name))
+				},
+				icon('M5 12h.01M12 12h.01M19 12h.01', { size: 16, stroke: 2.6 })
+			)
+		),
+		about.gone === true &&
+			h('p', { class: 'none' }, 'You deleted its lorebook. Export it in the game to get a new one.')
+	);
+	holdMenu?.(li, name, items);
+	return li;
+}
+
+/** Those the filter finds. A colony or a kind of card says nothing about them. */
+function drawIdeos(words) {
+	const all = Object.entries(ideos).filter(
+		([, i]) => isObject(i) && words.every((w) => String(i.name ?? '').toLowerCase().includes(w))
+	);
+	const found = picked.colony === 'all' && picked.kind === 'all' ? all : [];
+	found.sort(([, a], [, b]) => byName(String(a.name ?? ''), String(b.name ?? '')));
+	fill(
+		$('ideos'),
+		found.length &&
+			h('section', null, h('h3', null, 'Ideoligions'), h('ul', { class: 'people' }, found.map(ideoligion)))
+	);
+	return found.length;
 }
 
 const WHAT = { both: 'Character and persona', personas: 'Persona', characters: 'Character' };
@@ -448,8 +669,9 @@ function draw(clear = false) {
 			h('section', null, h('h3', null, colony), h('ul', { class: 'people' }, group.map(person)))
 		)
 	);
+	const found = drawIdeos(words);
 	$('count').textContent = all.length || '';
-	$('empty').hidden = people.length > 0;
+	$('empty').hidden = people.length > 0 || (found > 0 && words.length > 0);
 	fill(
 		$('empty'),
 		all.length
@@ -487,15 +709,18 @@ async function findCards(people) {
 }
 
 async function refresh() {
-	const [now, prompts] = await Promise.all([read(), read('picture:macros')]);
+	// What someone writes isn't drawn over. It is read again when they are done.
+	if (editing) return;
+	const [now, prompts, faiths] = await Promise.all([read(), read('picture:macros'), read('ideos')]);
 	const there = await findCards(now);
-	const text = JSON.stringify([now, prompts, there]);
-	if (text === shown) return;
+	const text = JSON.stringify([now, prompts, faiths, there]);
+	if (text === shown || editing) return;
 	// Until someone is there, the steps are what the page is for.
 	if (shown === undefined) $('setup').open = !Object.values(now).some(isObject);
 	shown = text;
 	sent = now;
 	macros = prompts;
+	ideos = faiths;
 	marked = there;
 	draw();
 }

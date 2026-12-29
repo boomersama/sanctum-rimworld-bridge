@@ -47,15 +47,16 @@
 
 /* ---------- people ---------- */
 
-#people {
+#people,
+#ideos {
 	display: flex;
 	flex-direction: column;
 	gap: var(--s-4);
 }
-#people:empty {
+:is(#people, #ideos):empty {
 	display: none;
 }
-#people h3 {
+:is(#people, #ideos) h3 {
 	margin: 0 0 var(--s-2);
 	color: var(--dim);
 	font-size: var(--fs-sm);
@@ -192,6 +193,27 @@
 	gap: var(--s-2);
 	padding: 0 var(--s-3) var(--s-3);
 }
+.edited {
+	margin-left: var(--s-1);
+	color: var(--dim);
+}
+.edited::before {
+	margin-right: var(--s-1);
+	content: '·';
+}
+.write textarea {
+	width: calc(100% - 2 * var(--s-3));
+	margin: 2px var(--s-3) var(--s-1);
+}
+.write small {
+	display: block;
+	padding: 0 var(--s-3) var(--s-2);
+	color: var(--dim);
+	font-size: var(--fs-sm);
+}
+.write .copy {
+	justify-content: flex-end;
+}
 .gone {
 	display: flex;
 	flex-wrap: wrap;
@@ -317,13 +339,13 @@ summary:focus-visible {
 }
 /* On phones a colony is a box from edge to edge with a title bar, and its people are the rows. */
 :root[data-narrow] .framed .page,
-:root[data-narrow] .framed #people {
+:root[data-narrow] .framed :is(#people, #ideos) {
 	gap: var(--s-2);
 }
 :root[data-narrow] .framed .page {
 	padding-top: var(--s-2);
 }
-:root[data-narrow] .framed :is(#people section, #empty, .help) {
+:root[data-narrow] .framed :is(#people section, #ideos section, #empty, .help) {
 	margin-inline: calc(-1 * var(--gutter));
 	border: solid var(--border);
 	border-width: 1px 0;
@@ -336,7 +358,7 @@ summary:focus-visible {
 :root[data-narrow] .framed #empty {
 	padding: var(--s-3) var(--gutter);
 }
-:root[data-narrow] .framed #people h3 {
+:root[data-narrow] .framed :is(#people, #ideos) h3 {
 	display: flex;
 	align-items: center;
 	min-height: 48px;
@@ -354,6 +376,10 @@ summary:focus-visible {
 	border-radius: 0;
 	background: none;
 }
-:root[data-narrow] .framed :is(.top, .log summary, .log ul, .prompt p, .copy, .gone, .none, .help summary) {
+:root[data-narrow] .framed :is(.top, .log summary, .log ul, .prompt p, .write small, .copy, .gone, .none, .help summary) {
 	padding-inline: var(--gutter);
+}
+:root[data-narrow] .framed .write textarea {
+	width: calc(100% - 2 * var(--gutter));
+	margin-inline: var(--gutter);
 }

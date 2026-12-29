@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -79,7 +80,7 @@ namespace SanctumBridge
 				object kind = Enum.Parse(TypeOf("SexAct"), act);
 				foreach (bool gave in new[] { true, false })
 					yield return ((gave ? "gave_" : "received_") + act.ToLowerInvariant(),
-						Member(AccessTools.Method(profile.GetType(), "Times")).Invoke(profile, new[] { kind, gave }));
+						Call(profile.GetType(), profile, "Times", kind, gave));
 			}
 			yield return ("masturbation", Get(profile, "masturbation"));
 		}
@@ -88,8 +89,16 @@ namespace SanctumBridge
 
 		private static Type TypeOf(string name) => Member(GenTypes.GetTypeInAnyAssembly("RCPLovin." + name));
 
-		private static object Call(string type, string method, params object[] args) =>
-			Member(AccessTools.Method(TypeOf(type), method)).Invoke(null, args);
+		private static object Call(string type, string method, params object[] args) => Call(TypeOf(type), null, method, args);
+
+		/// <summary>The method that takes these. The other mod can have more of that name.</summary>
+		private static object Call(Type type, object of, string method, params object[] args) =>
+			Member(AccessTools.FindIncludingBaseTypes(type, t => AccessTools.GetDeclaredMethods(t).FirstOrDefault(m =>
+				m.Name == method && m.IsStatic == (of == null) && !m.IsGenericMethodDefinition && Takes(m.GetParameters(), args)))).Invoke(of, args);
+
+		private static bool Takes(ParameterInfo[] wanted, object[] args) => wanted.Length == args.Length
+			&& wanted.Zip(args, (w, arg) => (w.ParameterType.IsByRef ? w.ParameterType.GetElementType() : w.ParameterType).IsInstanceOfType(arg))
+				.All(fits => fits);
 
 		/// <summary>A property or a field.</summary>
 		private static object Get(object of, string name) => AccessTools.Property(of.GetType(), name) is { } property
