@@ -15,7 +15,7 @@
 //                       text    what is used. When it isn't the same as game, someone wrote it here,
 //                               and the mod leaves it alone
 //                       game    what the game says
-//                       minor   under 18, or of no known age: nobody writes these but the mod
+//                       minor   under 18, or of no known age
 //   portrait:<card>   the portrait from the game, small: a PNG in base64
 //   page:sort         { by, desc }: how this page orders them
 //   marks:<card>      hashes of what was sent, to tell your edits from the game's news
@@ -148,8 +148,7 @@ async function unlinkIdeo(e, id, name) {
 }
 
 /**
- * Writes someone's prompt, or goes back to the game's when it's empty. Never for someone under 18:
- * what they have is only what the game says, and the mod checks that too.
+ * Writes someone's prompt, or goes back to the game's when it's empty.
  */
 async function writePrompt(macro, text, store = storage) {
 	const now = await read('picture:macros');
@@ -158,16 +157,11 @@ async function writePrompt(macro, text, store = storage) {
 	const line = text.replace(/\s+/g, ' ').trim().slice(0, PROMPT);
 	await store.set('picture:macros', { ...now, [macro]: { ...about, text: line || about.game } });
 }
-const canEdit = (about) => isObject(about) && about.minor === false && typeof about.game === 'string';
+const canEdit = (about) => isObject(about) && typeof about.game === 'string';
 
 function edit(pawn, prompt) {
 	if (!prompt.edits)
-		return say(
-			prompt.minor
-				? 'The game writes the prompt of anyone under 18.'
-				: `Update ${short(String(sent[pawn]?.name ?? ''))} from the game first.`,
-			true
-		);
+		return say(`Update ${short(String(sent[pawn]?.name ?? ''))} from the game first.`, true);
 	if (editing && editing.pawn !== pawn && isWritten()) return say('Save or cancel the other prompt first.', true);
 	editing = { pawn, macro: sent[pawn].macro, text: prompt.text };
 	openPrompts.add(pawn);
@@ -247,13 +241,13 @@ async function copy(text, what) {
 	}
 }
 
-/** { macro, text, edits, edited, minor } of someone's prompt, or null: it comes with an update from the game. */
+/** { macro, text, edits, edited } of someone's prompt, or null: it comes with an update from the game. */
 function promptOf({ macro }) {
 	const about = Object.hasOwn(macros, macro ?? '') && macros[macro];
 	const text = about?.text;
 	if (typeof text !== 'string' || !text) return null;
 	const edits = canEdit(about);
-	return { macro: `{{${macro}}}`, text, edits, edited: edits && text !== about.game, minor: about.minor === true };
+	return { macro: `{{${macro}}}`, text, edits, edited: edits && text !== about.game };
 }
 
 /** { at, src } by card: read once, and again after an update from the game. */
@@ -322,9 +316,9 @@ const copies = ({ macro, text }) => [
 	{ label: 'Copy prompt', run: () => copy(text, 'Prompt') }
 ].filter(Boolean);
 
-/** What can be changed about a prompt: nothing for anyone under 18. */
+/** What can be changed about a prompt. */
 const changes = (pawn, prompt) => [
-	!prompt.minor && { label: 'Edit', long: 'Edit prompt', run: () => edit(pawn, prompt) },
+	{ label: 'Edit', long: 'Edit prompt', run: () => edit(pawn, prompt) },
 	prompt.edited && {
 		label: 'Use the game’s',
 		long: 'Use the game’s prompt',

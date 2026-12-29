@@ -329,18 +329,19 @@ namespace SanctumBridge.Tests
 		[Theory]
 		[InlineData(true)]
 		[InlineData(false)]
-		public async Task NobodyWritesThePromptOfAMinor(bool from)
+		public async Task AnEditedPromptOfAMinorStays(bool from)
 		{
 			using FakeSanctum sanctum = new FakeSanctum();
 			await Send(sanctum, Pawn("Kid", true), "rw-1");
 			Assert.True((bool)Macros(sanctum)["card_0"]["minor"]);
-			Edit(sanctum, "card_0", "1girl, something else");
+			Edit(sanctum, "card_0", "1girl, twin braids, red coat");
 			if (from)
 				await Send(sanctum, Pawn("Kid", true), "rw-1", Existing.Update);
 			else
 				await Send(sanctum, Pawn("Other"), "rw-2", Existing.Ask, "rw-1");
-			Assert.Equal(Vera().Text(false), Prompt(sanctum, "card_0"));
-			// Nor does what was written before become theirs.
+			Assert.Equal("1girl, twin braids, red coat", Prompt(sanctum, "card_0"));
+			Assert.Equal(Vera().Text(false), (string)Macros(sanctum)["card_0"]["game"]);
+			// But what was written when they were an adult doesn't become theirs.
 			await Send(sanctum, Pawn("Vera"), "rw-3");
 			string macro = Macros(sanctum).Last().Key;
 			Edit(sanctum, macro, "1girl, large breasts, something else");
@@ -349,7 +350,6 @@ namespace SanctumBridge.Tests
 			Assert.Equal(Vera().Text(false), (string)Macros(sanctum)[macro]["game"]);
 			CardParts broken = Pawn("Vera", true);
 			broken.Looks = null;
-			Edit(sanctum, macro, "1girl, large breasts");
 			await Send(sanctum, broken, "rw-3", Existing.Update);
 			Assert.False(Macros(sanctum).ContainsKey(macro));
 		}

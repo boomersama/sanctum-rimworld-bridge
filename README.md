@@ -117,7 +117,7 @@ Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with co
 
 There are no clothes in it, and nothing about genitals or being nude. All tags are from the list of the Anima model, apart from the two below.
 
-For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it always has `fully clothed` and `safe`. No setting changes this, and such a prompt can't be edited. If you edited one before the game or the card said that someone is under 18, the next update replaces it.
+For anyone under 18, biologically or chronologically, in the game or on their card, and for anyone whose age isn't known, the game's prompt has only the head, the tail and the color of the skin. Build, breasts, limbs, scars and tattoos below the neck are left out, and it has `fully clothed` and `safe`. You can edit it like any other. If you edited one before the game or the card said that someone is under 18, the next update replaces it with the game's.
 
 The macros need a Sanctum from 28 December 2026 or later. An older one has the prompts on the plugin's page only.
 
