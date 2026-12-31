@@ -40,7 +40,7 @@ namespace SanctumBridge
 					.Select(l => (CardParts.AdultsOnly + l.Key, l.Value));
 		}
 
-		private static bool IsKnown(Pawn pawn) => IsAdult(pawn) && (pawn.IsColonist || pawn.IsPrisonerOfColony)
+		private static bool IsKnown(Pawn pawn) => IsAdult(pawn) && (pawn.IsColonist || pawn.IsSlaveOfColony || pawn.IsPrisonerOfColony)
 			&& ModLister.GetActiveModWithIdentifier("RCP.Lovin", ignorePostfix: true) != null;
 
 		/// <summary>From 0, an AA, to 10, a J. Null without breasts, and for everyone the tab isn't for.</summary>

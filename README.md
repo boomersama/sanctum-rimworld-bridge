@@ -20,7 +20,8 @@ Open a pawn's **Bio** tab and click the card button at the top right, next to Ba
 | Xenotype (nothing for baseliners), genes (without those that only set a color or build, which the appearance has), each with all the game says about it | `xenotype`, `genes` |
 | Genes that are about sex, such as `High libido`. Only for people who are 18 or older, both biologically and chronologically | `lovin_intimate_genes` |
 | `RimWorld`, the xenotype (`Human` for baseliners) and the gender | Tags |
-| The Records tab of the info card | `records_time`, `records_misc` |
+| From the Records tab of the info card: time as a colonist, as a prisoner, drafted and as a child in the community | `records_time` |
+| Kills (humanlikes, animals, entities, mechanoids), headshots and people captured | `records_misc` |
 | With [RCP] Lovin': the lines of a pawn's Lovin' tab. Only for people who are 18 or older, both biologically and chronologically | `lovin_lovers` and so on |
 
 Use any of them in Sanctum with a macro, such as `{{char::medicine_skill}}`.
