@@ -6,6 +6,8 @@ The plugin for Sanctum has its own numbers and [its own changelog](Plugin/CHANGE
 
 ## Unreleased
 
+## 0.15.0 - 2026-12-30
+
 ### Changed
 
 - Cards have fewer records: time as a colonist, as a prisoner, drafted and as a child in the community, kills of humanlikes, animals, entities and mechanoids, headshots and people captured. The rest comes off with the next update, unless you edited the field. The Lovin' records stay.
