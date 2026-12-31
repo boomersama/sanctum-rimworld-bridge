@@ -445,26 +445,23 @@ namespace SanctumBridge
 				&& gene.biostatCpx == 0 && gene.biostatMet == 0;
 		}
 
-		/// <summary>The Records tab of the info card, a field for each of its columns, without the zeros.</summary>
+		/// <summary>The records that go on a card, by the names of their defs. One of a missing DLC is skipped.</summary>
+		private static readonly string[] TimeRecords =
+			{ "TimeAsColonistOrColonyAnimal", "TimeAsPrisoner", "TimeDrafted", "TimeAsChildInColony" };
+		private static readonly string[] MiscRecords =
+			{ "KillsHumanlikes", "KillsAnimals", "KillsEntities", "KillsMechanoids", "Headshots", "PeopleCaptured" };
+
+		/// <summary>A few lines of the Records tab, a field for each of its columns, without the zeros.</summary>
 		private void Records()
 		{
-			List<string> time = new List<string>(), misc = new List<string>();
-			foreach (RecordDef record in DefDatabase<RecordDef>.AllDefsListForReading.OrderBy(r => r.displayOrder))
-			{
-				if (record.type == RecordType.Time)
-				{
-					int ticks = pawn.records.GetAsInt(record);
-					if (ticks >= GenTicks.TicksPerRealSecond)
-						time.Add(Entry(record.LabelCap, ticks.ToStringTicksToPeriod()));
-					continue;
-				}
-				string number = pawn.records.GetValue(record).ToString("0.##");
-				if (number != "0")
-					misc.Add(Entry(record.LabelCap, number));
-			}
-			Text("records_time", Lines(time));
-			Text("records_misc", Lines(misc));
+			Text("records_time", Lines(Known(TimeRecords).Select(r => (r.LabelCap, Ticks: pawn.records.GetAsInt(r)))
+				.Where(r => r.Ticks >= GenTicks.TicksPerRealSecond).Select(r => Entry(r.LabelCap, r.Ticks.ToStringTicksToPeriod()))));
+			Text("records_misc", Lines(Known(MiscRecords).Select(r => (r.LabelCap, Count: pawn.records.GetAsInt(r)))
+				.Where(r => r.Count > 0).Select(r => Entry(r.LabelCap, r.Count.ToString()))));
 		}
+
+		private static IEnumerable<RecordDef> Known(string[] names) =>
+			names.Select(DefDatabase<RecordDef>.GetNamedSilentFail).Where(r => r != null);
 
 		/// <summary>One field for each line of the Lovin' tab.</summary>
 		private void Lovin()
