@@ -1,4 +1,4 @@
-# [BL] Sanctum Bridge
+# Sanctum Bridge
 
 Sends your RimWorld pawns to Sanctum as character cards, with a lorebook of what happened to them, so you can chat and roleplay with the people from your save. This repository holds both halves: a mod for RimWorld 1.7, and a plugin for Sanctum. Sanctum itself doesn't include either.
 
@@ -22,7 +22,7 @@ Open a pawn's **Bio** tab and click the card button at the top right, next to Ba
 | `RimWorld`, the xenotype (`Human` for baseliners) and the gender | Tags |
 | From the Records tab of the info card: time as a colonist, as a prisoner, drafted and as a child in the community | `records_time` |
 | Kills (humanlikes, animals, entities, mechanoids), headshots and people captured | `records_misc` |
-| With [RCP] Lovin': the lines of a pawn's Lovin' tab. Only for people who are 18 or older, both biologically and chronologically | `lovin_lovers` and so on |
+| With Lovin': the lines of a pawn's Lovin' tab. Only for people who are 18 or older, both biologically and chronologically | `lovin_lovers` and so on |
 
 Use any of them in Sanctum with a macro, such as `{{char::medicine_skill}}`.
 
@@ -71,7 +71,7 @@ The game itself only remembers the last 150 interactions of the whole colony, an
 
 Entries that you edit or delete in Sanctum stay that way. When you go back to an earlier save, the next update takes out what now never happened, except for entries you edited. When an event is in the logs of two people who talk to each other, the entry you edited is the one that is told, from the next update on. If you delete the whole lorebook, it isn't made again until you choose **Start a new log** on the plugin's page, which has that button after the next update.
 
-All of this goes along for people of any age, also what mods add to the log. The one exception is romance and sex: romance attempts, proposals and breakups, everything from [RCP] Lovin', and what is about it going by its words, such as a hookup from another mod or an insult about someone's lovers. For the game's other languages, the mod knows the words that the game itself uses for these.
+All of this goes along for people of any age, also what mods add to the log. The one exception is romance and sex: romance attempts, proposals and breakups, everything from Lovin', and what is about it going by its words, such as a hookup from another mod or an insult about someone's lovers. For the game's other languages, the mod knows the words that the game itself uses for these.
 
 - It only goes along when everyone in it was 18 or older at the time, and still is, both biologically and chronologically. The rest of a child's log is complete, but for one thing: when a mod gives people private parts, a fight doesn't say that a child was hit there.
 - When someone in it is under 18 in the game or on one of their cards, the next update takes it out of the lorebook, edited or not. That includes a card made with **Duplicate**, for as long as it uses the same lorebook. An age that isn't written as a number counts as under 18 here.
@@ -114,7 +114,7 @@ Every pawn you send gets a prompt for Stable Diffusion, in Danbooru tags with co
 - The kind of hair and beard as far as its name says it (`Ponytails`, `Mohawk`), its length, and tattoos.
 - Scars, lost eyes and limbs, and implants.
 - The build, and from 40 on that someone is `mature` or `old`, unless a gene keeps them from aging.
-- With [RCP] Lovin', the size of the breasts.
+- With Lovin', the size of the breasts.
 
 There are no clothes in it, and nothing about genitals or being nude. All tags are from the list of the Anima model, apart from the two below.
 
@@ -142,7 +142,7 @@ The Lovin', intimate health and intimate genes fields come off the card, edited 
 
 1. In Sanctum 0.17.0 or newer, open **Plugins**, paste `https://github.com/boomersama/sanctum-rimworld-bridge`, choose **Install from git** and turn on **RimWorld**.
 2. Get the mod: choose **Code > Download ZIP** on this page and put the `sanctum-rimworld-bridge-main` folder from it in RimWorld's `Mods` folder, or clone this repository there. `About` has to be directly inside that folder. To update the mod, replace the folder, or use `git pull`. The plugin has its own **Update** button in Sanctum.
-3. In RimWorld, turn on **[BL] Sanctum Bridge** and [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077). If Sanctum doesn't use its usual port (3033), change it in **Options > Mod settings > [BL] Sanctum Bridge**. **Test connection** there tells you if everything is in place.
+3. In RimWorld, turn on **Sanctum Bridge** and [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077). If Sanctum doesn't use its usual port (3033), change it in **Options > Mod settings > Sanctum Bridge**. **Test connection** there tells you if everything is in place.
 
 Sanctum and RimWorld have to run on the same computer.
 
@@ -180,6 +180,6 @@ The result goes to `1.7/Core/Assemblies`. These test everything that doesn't nee
 dotnet test Source/SanctumBridge.Tests
 ```
 
-You can take the mod out of a save. The game then says once that it doesn't know `SanctumBridge.PawnLogs`, and drops what the mod remembered.
+You can take the mod out of a save. The game then says once that it doesn't know `boomer_SanctumBridge.boomer_PawnLogs`, and drops what the mod remembered.
 
 `manifest.json` and `Plugin/` are the plugin for Sanctum. The rest is the mod. Each has its own version number and changelog: [the mod](CHANGELOG.md) and [the plugin](Plugin/CHANGELOG.md).

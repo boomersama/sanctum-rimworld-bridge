@@ -1,10 +1,17 @@
 # Changelog
 
-What changed in the RimWorld mod [BL] Sanctum Bridge, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Below 1.0.0, an update can still break something. Those lines start with **Breaking**.
+What changed in the RimWorld mod Sanctum Bridge, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Below 1.0.0, an update can still break something. Those lines start with **Breaking**.
 
 The plugin for Sanctum has its own numbers and [its own changelog](Plugin/CHANGELOG.md).
 
 ## Unreleased
+
+### Changed
+
+- **Breaking:** Renamed from [BL] Sanctum Bridge to Sanctum Bridge, with the new package ID `boomer.SanctumBridge`. The game sees it as a new mod, so turn it on again in the mod list.
+- **Breaking:** All of the mod's code has new names, so its settings go back to their defaults, and a save forgets what the mod remembered of its log. What is in Sanctum already stays. Loading such a save shows an error about the old names once.
+- **Breaking:** Works together with Lovin' only from its version with the package ID `boomer.Lovin`. With an older one, cards have no Lovin' fields, and its log entries count as sexual only if their words say so.
+- Marked as incompatible with this mod's own earlier versions, which had another package ID.
 
 ## 0.15.0 - 2026-12-30
 
