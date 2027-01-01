@@ -6,6 +6,10 @@ The mod for the game has its own numbers and [its own changelog](../CHANGELOG.md
 
 ## Unreleased
 
+### Changed
+
+- The page calls the mod by its new name, Sanctum Bridge, without [BL].
+
 ## 0.14.0 - 2026-12-29
 
 ### Changed

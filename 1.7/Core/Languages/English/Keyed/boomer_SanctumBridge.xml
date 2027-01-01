@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<!-- The button and what it says -->
+	<boomer_SanctumBridge.SendTip>Send this person to Sanctum as a character card.</boomer_SanctumBridge.SendTip>
+	<boomer_SanctumBridge.Sent>{0} was sent to Sanctum.</boomer_SanctumBridge.Sent>
+	<boomer_SanctumBridge.Updated>Updated {0}'s card in Sanctum.</boomer_SanctumBridge.Updated>
+	<boomer_SanctumBridge.UpdatedAll>Updated {0}'s {1} cards in Sanctum.</boomer_SanctumBridge.UpdatedAll>
+	<boomer_SanctumBridge.Macro>Write {0} in Illustrate or Studio for a picture of them.</boomer_SanctumBridge.Macro>
+	<boomer_SanctumBridge.LogEntry>One new log entry.</boomer_SanctumBridge.LogEntry>
+	<boomer_SanctumBridge.LogEntries>{0} new log entries.</boomer_SanctumBridge.LogEntries>
+	<boomer_SanctumBridge.Beside>The picture on the card stays, and the new portrait is in its image set RimWorld.</boomer_SanctumBridge.Beside>
+	<boomer_SanctumBridge.Kept>Kept your own changes to: {0}.</boomer_SanctumBridge.Kept>
+	<boomer_SanctumBridge.Incomplete>Some details could not be read. The log says which.</boomer_SanctumBridge.Incomplete>
+	<boomer_SanctumBridge.NotSent>Could not send {0} to Sanctum. {1}</boomer_SanctumBridge.NotSent>
+	<boomer_SanctumBridge.Failed>Could not send this person to Sanctum. The log has the details.</boomer_SanctumBridge.Failed>
+	<boomer_SanctumBridge.Exists>{0} already has a card in Sanctum.</boomer_SanctumBridge.Exists>
+	<boomer_SanctumBridge.ExistsNamed>{0} already has a card in Sanctum, named {1}.</boomer_SanctumBridge.ExistsNamed>
+	<boomer_SanctumBridge.ExistsUpdate>Updating it brings in the current portrait, bio, records and log, also for a persona made from it. Anything you changed or wrote in Sanctum stays.</boomer_SanctumBridge.ExistsUpdate>
+	<boomer_SanctumBridge.UpdateCard>Update card</boomer_SanctumBridge.UpdateCard>
+	<boomer_SanctumBridge.NewCard>Make a new card</boomer_SanctumBridge.NewCard>
+
+	<!-- An ideoligion as a lorebook. {0} of Exported and Synced: its name -->
+	<boomer_SanctumBridge.Ideo.Export>Export</boomer_SanctumBridge.Ideo.Export>
+	<boomer_SanctumBridge.Ideo.ExportTip>Send this ideoligion to Sanctum as a lorebook, with an entry for each precept, role, relic, and preferred weapon, apparel, xenotype and animal.\n\nAfter that it is kept up to date by itself, also when a fluid ideoligion is reformed. What you change in Sanctum stays.</boomer_SanctumBridge.Ideo.ExportTip>
+	<boomer_SanctumBridge.Ideo.Exported>{0} is a lorebook in Sanctum now, with {1} entries.</boomer_SanctumBridge.Ideo.Exported>
+	<boomer_SanctumBridge.Ideo.Updated>Updated {0} in Sanctum: {1} new, {2} changed, {3} gone.</boomer_SanctumBridge.Ideo.Updated>
+	<boomer_SanctumBridge.Ideo.Same>{0} is up to date in Sanctum.</boomer_SanctumBridge.Ideo.Same>
+	<boomer_SanctumBridge.Ideo.Card>One card of its believers uses it.</boomer_SanctumBridge.Ideo.Card>
+	<boomer_SanctumBridge.Ideo.Cards>{0} cards of its believers use it.</boomer_SanctumBridge.Ideo.Cards>
+	<boomer_SanctumBridge.Ideo.Failed>Could not send the ideoligion to Sanctum. The log has the details.</boomer_SanctumBridge.Ideo.Failed>
+	<boomer_SanctumBridge.Ideo.Book>{0}: ideoligion</boomer_SanctumBridge.Ideo.Book>
+	<boomer_SanctumBridge.Ideo.About>An ideoligion in RimWorld: its precepts, roles, relics and preferences. Sanctum Bridge keeps it up to date.</boomer_SanctumBridge.Ideo.About>
+	<!-- The entries. {0}: "Cannibalism: Abhorrent", "Cyber Curate (leader)", "Headwrap (female: desired)" and so on -->
+	<boomer_SanctumBridge.Ideo.Name>Ideoligion: {0}</boomer_SanctumBridge.Ideo.Name>
+	<boomer_SanctumBridge.Ideo.Precept>{0}</boomer_SanctumBridge.Ideo.Precept>
+	<boomer_SanctumBridge.Ideo.Role>Role: {0}</boomer_SanctumBridge.Ideo.Role>
+	<boomer_SanctumBridge.Ideo.Relic>Relic: {0}</boomer_SanctumBridge.Ideo.Relic>
+	<boomer_SanctumBridge.Ideo.Weapons>Weapon preferences: {0}</boomer_SanctumBridge.Ideo.Weapons>
+	<boomer_SanctumBridge.Ideo.Apparel>Desired apparel: {0}</boomer_SanctumBridge.Ideo.Apparel>
+	<boomer_SanctumBridge.Ideo.Xenotype>Preferred xenotype: {0}</boomer_SanctumBridge.Ideo.Xenotype>
+	<boomer_SanctumBridge.Ideo.Animal>Venerated animal: {0}</boomer_SanctumBridge.Ideo.Animal>
+
+	<!-- What can go wrong. {0}: the port, or what Sanctum said -->
+	<boomer_SanctumBridge.Problem.NoPlugin>Sanctum doesn't have the RimWorld plugin yet. Install it in Sanctum, under Plugins.</boomer_SanctumBridge.Problem.NoPlugin>
+	<boomer_SanctumBridge.Problem.PluginOff>The RimWorld plugin is off. Turn it on in Sanctum, under Plugins.</boomer_SanctumBridge.Problem.PluginOff>
+	<boomer_SanctumBridge.Problem.Timeout>Sanctum took too long to answer.</boomer_SanctumBridge.Problem.Timeout>
+	<boomer_SanctumBridge.Problem.Unreachable>Nothing answers on port {0}. Is Sanctum running on this computer?</boomer_SanctumBridge.Problem.Unreachable>
+	<boomer_SanctumBridge.Problem.NotSanctum>What answers on port {0} is not Sanctum, or is an old version of it. Check the port in the mod settings.</boomer_SanctumBridge.Problem.NotSanctum>
+	<boomer_SanctumBridge.Problem.Refused>Sanctum said: {0}</boomer_SanctumBridge.Problem.Refused>
+
+	<!-- Mod settings -->
+	<boomer_SanctumBridge.Settings.Intro>Sends people to Sanctum as character cards, with the button at the top right of their Bio tab.\n\nSanctum needs the RimWorld plugin for this. In Sanctum on this computer, open Plugins, paste the plugin's address, choose Install from git and turn the plugin on.</boomer_SanctumBridge.Settings.Intro>
+	<boomer_SanctumBridge.Settings.Plugin>Plugin for Sanctum</boomer_SanctumBridge.Settings.Plugin>
+	<boomer_SanctumBridge.Settings.CopyAddress>Copy its address</boomer_SanctumBridge.Settings.CopyAddress>
+	<boomer_SanctumBridge.Settings.Copied>Copied {0}</boomer_SanctumBridge.Settings.Copied>
+	<boomer_SanctumBridge.Settings.Port>Sanctum's port</boomer_SanctumBridge.Settings.Port>
+	<boomer_SanctumBridge.Settings.Test>Test connection</boomer_SanctumBridge.Settings.Test>
+	<boomer_SanctumBridge.Settings.Testing>Connecting...</boomer_SanctumBridge.Settings.Testing>
+	<boomer_SanctumBridge.Settings.Connected>Connected to Sanctum. The plugin is on.</boomer_SanctumBridge.Settings.Connected>
+	<boomer_SanctumBridge.Settings.TestFailed>The test failed. The log has the details.</boomer_SanctumBridge.Settings.TestFailed>
+
+	<boomer_SanctumBridge.Settings.Logs>Send what happens to people too</boomer_SanctumBridge.Settings.Logs>
+	<boomer_SanctumBridge.Settings.LogsTip>Remembers what the Log tab says about your people and prisoners for much longer than the game does, as part of the save. In Sanctum it becomes a lorebook for each person you send, with an entry for every interaction and battle.\n\nWhen this is off, nothing new is remembered or sent.</boomer_SanctumBridge.Settings.LogsTip>
+
+	<!-- The log, as a lorebook in Sanctum -->
+	<boomer_SanctumBridge.Log.Title>{0}: RimWorld log</boomer_SanctumBridge.Log.Title>
+	<boomer_SanctumBridge.Log.About>What happened to {0}, from the log in RimWorld. Sanctum Bridge adds to it on every update. The order of an entry is the tick it happened on.</boomer_SanctumBridge.Log.About>
+	<boomer_SanctumBridge.Log.Today>Today is {0}. What follows with a date has happened before, the oldest first.</boomer_SanctumBridge.Log.Today>
+	<boomer_SanctumBridge.Log.With>{0} ({1})</boomer_SanctumBridge.Log.With>
+
+	<!-- The card. Entry is for everything with a name and something to say about it ("Kind: Vera is ...") -->
+	<boomer_SanctumBridge.Entry>{0}: {1}</boomer_SanctumBridge.Entry>
+	<boomer_SanctumBridge.Notes>Sent from RimWorld with Sanctum Bridge. Colony: {0}. Date: {1}.</boomer_SanctumBridge.Notes>
+	<boomer_SanctumBridge.BirthDate>{0} of {1}, {2}</boomer_SanctumBridge.BirthDate>
+	<boomer_SanctumBridge.RoyalTitle>{0}, honor {1}</boomer_SanctumBridge.RoyalTitle>
+	<!-- The columns of the relationships. {0}: whose card it is -->
+	<boomer_SanctumBridge.Relationships.Name>Name</boomer_SanctumBridge.Relationships.Name>
+	<boomer_SanctumBridge.Relationships.Relationship>Relationship</boomer_SanctumBridge.Relationships.Relationship>
+	<boomer_SanctumBridge.Relationships.Opinion>{0}'s opinion of them</boomer_SanctumBridge.Relationships.Opinion>
+	<boomer_SanctumBridge.Relationships.Theirs>Their opinion of {0}</boomer_SanctumBridge.Relationships.Theirs>
+	<boomer_SanctumBridge.Relationships.Status>Status</boomer_SanctumBridge.Relationships.Status>
+	<boomer_SanctumBridge.Status.Prisoner>Prisoner</boomer_SanctumBridge.Status.Prisoner>
+	<boomer_SanctumBridge.Status.Slave>Slave</boomer_SanctumBridge.Status.Slave>
+	<boomer_SanctumBridge.SkillTitle>{0} skill</boomer_SanctumBridge.SkillTitle>
+	<boomer_SanctumBridge.Suppressed>{0} (suppressed)</boomer_SanctumBridge.Suppressed>
+	<boomer_SanctumBridge.Passion.Minor>Interested</boomer_SanctumBridge.Passion.Minor>
+	<boomer_SanctumBridge.Passion.Major>Burning passion</boomer_SanctumBridge.Passion.Major>
+
+	<boomer_SanctumBridge.Field.age>Age</boomer_SanctumBridge.Field.age>
+	<boomer_SanctumBridge.Field.chronological_age>Chronological age</boomer_SanctumBridge.Field.chronological_age>
+	<boomer_SanctumBridge.Field.born>Born</boomer_SanctumBridge.Field.born>
+	<boomer_SanctumBridge.Field.sex>Sex</boomer_SanctumBridge.Field.sex>
+	<boomer_SanctumBridge.Field.race>Race</boomer_SanctumBridge.Field.race>
+	<boomer_SanctumBridge.Field.colony_title>Colony title</boomer_SanctumBridge.Field.colony_title>
+	<boomer_SanctumBridge.Field.kind>Kind</boomer_SanctumBridge.Field.kind>
+	<boomer_SanctumBridge.Field.status>Status</boomer_SanctumBridge.Field.status>
+	<boomer_SanctumBridge.Field.faction>Faction</boomer_SanctumBridge.Field.faction>
+	<boomer_SanctumBridge.Field.other_factions>Other factions</boomer_SanctumBridge.Field.other_factions>
+	<boomer_SanctumBridge.Field.ideoligion>Ideoligion</boomer_SanctumBridge.Field.ideoligion>
+	<boomer_SanctumBridge.Field.ideoligion_role>Ideoligion role</boomer_SanctumBridge.Field.ideoligion_role>
+	<boomer_SanctumBridge.Field.ideoligion_certainty>Ideoligion certainty</boomer_SanctumBridge.Field.ideoligion_certainty>
+	<boomer_SanctumBridge.Field.royal_titles>Royal titles</boomer_SanctumBridge.Field.royal_titles>
+	<boomer_SanctumBridge.Field.unwaveringly_loyal>Unwaveringly loyal</boomer_SanctumBridge.Field.unwaveringly_loyal>
+	<boomer_SanctumBridge.Field.quests>Quests</boomer_SanctumBridge.Field.quests>
+	<boomer_SanctumBridge.Field.appearance>Appearance</boomer_SanctumBridge.Field.appearance>
+	<boomer_SanctumBridge.Field.health>Health</boomer_SanctumBridge.Field.health>
+	<boomer_SanctumBridge.Field.childhood>Childhood</boomer_SanctumBridge.Field.childhood>
+	<boomer_SanctumBridge.Field.adulthood>Adulthood</boomer_SanctumBridge.Field.adulthood>
+	<boomer_SanctumBridge.Field.traits>Traits</boomer_SanctumBridge.Field.traits>
+	<boomer_SanctumBridge.Field.relationships>Relationships</boomer_SanctumBridge.Field.relationships>
+	<boomer_SanctumBridge.Field.incapable_of>Incapable of</boomer_SanctumBridge.Field.incapable_of>
+	<boomer_SanctumBridge.Field.passions>Passions</boomer_SanctumBridge.Field.passions>
+	<boomer_SanctumBridge.Field.favorite_color>Favorite color</boomer_SanctumBridge.Field.favorite_color>
+	<boomer_SanctumBridge.Field.abilities>Abilities</boomer_SanctumBridge.Field.abilities>
+	<boomer_SanctumBridge.Field.xenotype>Xenotype</boomer_SanctumBridge.Field.xenotype>
+	<boomer_SanctumBridge.Field.genes>Genes</boomer_SanctumBridge.Field.genes>
+	<boomer_SanctumBridge.Field.records_time>Records: Time</boomer_SanctumBridge.Field.records_time>
+	<boomer_SanctumBridge.Field.records_misc>Records: Misc</boomer_SanctumBridge.Field.records_misc>
+	<boomer_SanctumBridge.Field.lovin_intimate_health>Intimate health</boomer_SanctumBridge.Field.lovin_intimate_health>
+	<boomer_SanctumBridge.Field.lovin_intimate_genes>Intimate genes</boomer_SanctumBridge.Field.lovin_intimate_genes>
+	<boomer_SanctumBridge.Field.lovin_penis>Penis</boomer_SanctumBridge.Field.lovin_penis>
+	<boomer_SanctumBridge.Field.lovin_vagina>Vagina</boomer_SanctumBridge.Field.lovin_vagina>
+	<boomer_SanctumBridge.Field.lovin_breasts>Breasts</boomer_SanctumBridge.Field.lovin_breasts>
+	<boomer_SanctumBridge.Field.lovin_hero>Hero</boomer_SanctumBridge.Field.lovin_hero>
+	<boomer_SanctumBridge.Field.lovin_attracted_to>Attracted to</boomer_SanctumBridge.Field.lovin_attracted_to>
+	<boomer_SanctumBridge.Field.lovin_sexual_preference>Sexual preference</boomer_SanctumBridge.Field.lovin_sexual_preference>
+	<boomer_SanctumBridge.Field.lovin_lovers>Lovers</boomer_SanctumBridge.Field.lovin_lovers>
+	<boomer_SanctumBridge.Field.lovin_times>Lovin' times</boomer_SanctumBridge.Field.lovin_times>
+	<boomer_SanctumBridge.Field.lovin_gave_vaginal>Gave vaginal</boomer_SanctumBridge.Field.lovin_gave_vaginal>
+	<boomer_SanctumBridge.Field.lovin_received_vaginal>Received vaginal</boomer_SanctumBridge.Field.lovin_received_vaginal>
+	<boomer_SanctumBridge.Field.lovin_gave_oral>Gave oral</boomer_SanctumBridge.Field.lovin_gave_oral>
+	<boomer_SanctumBridge.Field.lovin_received_oral>Received oral</boomer_SanctumBridge.Field.lovin_received_oral>
+	<boomer_SanctumBridge.Field.lovin_gave_anal>Gave anal</boomer_SanctumBridge.Field.lovin_gave_anal>
+	<boomer_SanctumBridge.Field.lovin_received_anal>Received anal</boomer_SanctumBridge.Field.lovin_received_anal>
+	<boomer_SanctumBridge.Field.lovin_masturbation>Masturbation</boomer_SanctumBridge.Field.lovin_masturbation>
+
+	<!-- Names of other parts of the card, for "Kept your own changes to" -->
+	<boomer_SanctumBridge.Part.picture>Portrait</boomer_SanctumBridge.Part.picture>
+	<boomer_SanctumBridge.Part.name>Name</boomer_SanctumBridge.Part.name>
+	<boomer_SanctumBridge.Part.nickname>Nickname</boomer_SanctumBridge.Part.nickname>
+	<boomer_SanctumBridge.Part.creator_notes>Creator notes</boomer_SanctumBridge.Part.creator_notes>
+	<boomer_SanctumBridge.Part.tags>Tags</boomer_SanctumBridge.Part.tags>
+	<boomer_SanctumBridge.Part.story_template>Context template</boomer_SanctumBridge.Part.story_template>
+	<boomer_SanctumBridge.Field.first_name>First name</boomer_SanctumBridge.Field.first_name>
+	<boomer_SanctumBridge.Field.last_name>Last name</boomer_SanctumBridge.Field.last_name>
+	<boomer_SanctumBridge.Field.pronouns>Pronouns</boomer_SanctumBridge.Field.pronouns>
+
+	<!-- Looks -->
+	<boomer_SanctumBridge.Looks.Build>Build: {0}</boomer_SanctumBridge.Looks.Build>
+	<boomer_SanctumBridge.Looks.Skin>Skin: {0}</boomer_SanctumBridge.Looks.Skin>
+	<boomer_SanctumBridge.Looks.Hair>Hair: {0}, {1} style</boomer_SanctumBridge.Looks.Hair>
+	<boomer_SanctumBridge.Looks.HairColor>Hair: {0}</boomer_SanctumBridge.Looks.HairColor>
+	<boomer_SanctumBridge.Looks.NoHair>Hair: {0}</boomer_SanctumBridge.Looks.NoHair>
+	<boomer_SanctumBridge.Looks.Beard>Beard: {0}</boomer_SanctumBridge.Looks.Beard>
+	<boomer_SanctumBridge.Looks.Tattoos>Tattoos: {0}</boomer_SanctumBridge.Looks.Tattoos>
+	<boomer_SanctumBridge.Looks.Wearing>Wearing: {0}</boomer_SanctumBridge.Looks.Wearing>
+	<boomer_SanctumBridge.Build.Male>average</boomer_SanctumBridge.Build.Male>
+	<boomer_SanctumBridge.Build.Female>average</boomer_SanctumBridge.Build.Female>
+	<boomer_SanctumBridge.Build.Thin>thin</boomer_SanctumBridge.Build.Thin>
+	<boomer_SanctumBridge.Build.Fat>heavyset</boomer_SanctumBridge.Build.Fat>
+	<boomer_SanctumBridge.Build.Hulk>hulking</boomer_SanctumBridge.Build.Hulk>
+	<boomer_SanctumBridge.Build.Child>child</boomer_SanctumBridge.Build.Child>
+	<boomer_SanctumBridge.Build.Baby>baby</boomer_SanctumBridge.Build.Baby>
+	<boomer_SanctumBridge.Color.Black>black</boomer_SanctumBridge.Color.Black>
+	<boomer_SanctumBridge.Color.DarkGray>dark gray</boomer_SanctumBridge.Color.DarkGray>
+	<boomer_SanctumBridge.Color.Gray>gray</boomer_SanctumBridge.Color.Gray>
+	<boomer_SanctumBridge.Color.LightGray>light gray</boomer_SanctumBridge.Color.LightGray>
+	<boomer_SanctumBridge.Color.White>white</boomer_SanctumBridge.Color.White>
+	<boomer_SanctumBridge.Color.Pale>pale</boomer_SanctumBridge.Color.Pale>
+	<boomer_SanctumBridge.Color.Fair>fair</boomer_SanctumBridge.Color.Fair>
+	<boomer_SanctumBridge.Color.Light>light</boomer_SanctumBridge.Color.Light>
+	<boomer_SanctumBridge.Color.Tan>tan</boomer_SanctumBridge.Color.Tan>
+	<boomer_SanctumBridge.Color.LightBrown>light brown</boomer_SanctumBridge.Color.LightBrown>
+	<boomer_SanctumBridge.Color.Brown>brown</boomer_SanctumBridge.Color.Brown>
+	<boomer_SanctumBridge.Color.DarkBrown>dark brown</boomer_SanctumBridge.Color.DarkBrown>
+	<boomer_SanctumBridge.Color.Blond>blond</boomer_SanctumBridge.Color.Blond>
+	<boomer_SanctumBridge.Color.Ginger>ginger</boomer_SanctumBridge.Color.Ginger>
+	<boomer_SanctumBridge.Color.Auburn>auburn</boomer_SanctumBridge.Color.Auburn>
+	<boomer_SanctumBridge.Color.Red>red</boomer_SanctumBridge.Color.Red>
+	<boomer_SanctumBridge.Color.DarkRed>dark red</boomer_SanctumBridge.Color.DarkRed>
+	<boomer_SanctumBridge.Color.Orange>orange</boomer_SanctumBridge.Color.Orange>
+	<boomer_SanctumBridge.Color.Yellow>yellow</boomer_SanctumBridge.Color.Yellow>
+	<boomer_SanctumBridge.Color.Green>green</boomer_SanctumBridge.Color.Green>
+	<boomer_SanctumBridge.Color.Teal>teal</boomer_SanctumBridge.Color.Teal>
+	<boomer_SanctumBridge.Color.Blue>blue</boomer_SanctumBridge.Color.Blue>
+	<boomer_SanctumBridge.Color.Purple>purple</boomer_SanctumBridge.Color.Purple>
+	<boomer_SanctumBridge.Color.Pink>pink</boomer_SanctumBridge.Color.Pink>
+</LanguageData>
